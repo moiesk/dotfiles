@@ -6,8 +6,8 @@ configuration and macOS preferences here are derived from my own machine.
 
 One repository manages:
 
-- Codex, Claude Code, Grok Build, OMP, and Pi with shared tools and portable
-  settings
+- Codex, Claude Code, Grok Build, Antigravity CLI, OMP, and Pi with shared
+  tools and portable settings
 - Ghostty, Herdr, zsh, Starship, fzf, mise, and Neovim/LazyVim
 - Portable CLI tools with Nix, plus native and tap-specific tools with Homebrew
 - Matt Pocock's agent skills plus Treehouse, Firstmate, no-mistakes, and Lavish
@@ -319,6 +319,9 @@ Tool-specific portable preferences remain separate from mutable harness state:
 - Grok Build: nothing is tracked. The harness keeps its own configuration,
   credentials, and state under `~/.grok`, and this repository neither links nor
   materializes any of it.
+- Antigravity CLI: nothing is tracked. The harness keeps its settings and
+  updater state under `~/.gemini/antigravity-cli` and its Google sign-in in the
+  macOS Keychain, and this repository neither links nor materializes any of it.
 
 `scripts/materialize-agent-configs.sh` performs the migration after Home
 Manager removes legacy links. It accepts missing files, so first bootstrap does
