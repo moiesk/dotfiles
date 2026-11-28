@@ -86,16 +86,17 @@ entry, which downloads a per-version binary from Google's
 the cask and wraps it so `agy`'s own self-updater is disabled and Homebrew owns
 upgrades. As a full coding agent it has the same reach as the others in this
 group: it runs as the local user, reads and writes the working tree, executes
-commands, and holds Google account credentials (in the macOS Keychain) plus its
+commands, and holds Google account credentials in the macOS Keychain plus its
 own settings and state under `~/.gemini/antigravity-cli`.
 
 The asymmetry is intentional, not an oversight. These are first-party /
-lab-grade vendors shipping frequent bug-fixes to daily-driver tools, so holding a
-new release through a cooldown would mostly *delay the fixes the cooldown exists
+lab-grade vendors shipping frequent bug-fixes to daily-driver tools, so holding
+a new release through a cooldown would mostly *delay the fixes the cooldown exists
 to deliver* — for these upstreams rolling is the safer path. OMP, Grok Build,
-and the Antigravity CLI receive the same treatment as Pi. Outside this first-party harness group, rolling
-upstreams remain disclosed in their capability tier or dedicated stance: oMLX
-sits in Tier C, Neovim plugins follow their separate stance, and
+and the Antigravity CLI receive the same treatment as Pi. Outside this
+first-party harness group, rolling upstreams remain disclosed in their
+capability tier or dedicated stance: oMLX sits in Tier C, Neovim plugins
+follow their separate stance, and
 `firstmate` follows its own accept-as-rolling policy.
 
 ---
