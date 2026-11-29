@@ -26,11 +26,14 @@ materialize_mutable_file() {
 }
 
 # Portable keys win, but tracked permissions.allow rules are appended to the
-# live list instead of replacing it, keeping rules the harness saved.
-# shellcheck disable=SC2016 # $live and $portable are jq variables.
+# live list instead of replacing it, keeping rules the harness saved. agy only
+# accepts absolute paths, so a tracked `read_file(~/path)` rule is
+# expanded to the current $HOME first.
+# shellcheck disable=SC2016 # $live, $portable, and $home are jq variables.
 readonly UNION_PERMISSIONS_FILTER='
   .[0] as $live
-  | .[1] as $portable
+  | (.[1] | .permissions.allow |= map(sub("^read_file\\(~/"; "read_file(\($home)/")))
+    as $portable
   | ($live * $portable)
   | .permissions.allow = reduce $portable.permissions.allow[] as $rule
       ($live.permissions.allow // [];
@@ -44,10 +47,12 @@ merge_portable_json() {
   materialize_mutable_file "$live_path"
   merged="$(mktemp "$(dirname "$live_path")/.agent-config.XXXXXX")"
 
+  # A missing live file merges as {} so the filter (and ~ expansion) still runs.
   if [[ -e "$live_path" ]]; then
-    "$JQ_BIN" -s "$filter" "$live_path" "$portable_path" > "$merged"
+    "$JQ_BIN" -s --arg home "$HOME" "$filter" "$live_path" "$portable_path" > "$merged"
   else
-    "$JQ_BIN" '.' "$portable_path" > "$merged"
+    printf '{}\n' \
+      | "$JQ_BIN" -s --arg home "$HOME" "$filter" - "$portable_path" > "$merged"
   fi
 
   chmod 600 "$merged"
