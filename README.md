@@ -337,11 +337,17 @@ project trust lists, installation IDs, and local app bundle paths.
 ## Editing linked configs
 
 Home Manager uses out-of-store symlinks for most app configuration. Editing
-Neovim, Ghostty, or Herdr through their normal paths edits this checkout
-directly. Agent harness settings are the exception: edit portable Claude and
-Codex defaults in this checkout, while model, effort, project trust, and Pi
-settings remain local under the harness's normal home-directory paths. Run
-`./rebuild.sh` to apply portable-default or Nix changes.
+Neovim, Ghostty, or Herdr's TUI config through their normal paths edits this
+checkout directly. The Herdr desktop app's four Catppuccin themes (Mocha for
+dark, Latte for light, plus Macchiato and Frappé) are linked individually from
+`home/.config/herdr-app/themes/`, leaving room for the app's shipped themes.
+Theme selection stays in the app's untracked
+`~/.config/herdr-app/layouts/.state`; change it through the app.
+
+For agent harnesses, edit portable Claude and Codex defaults in this checkout,
+while model, effort, project trust, and Pi settings remain local under the
+harness's normal home-directory paths. Run `./rebuild.sh` to apply
+portable-default or Nix changes.
 
 ## Nix garbage collection
 
