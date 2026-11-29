@@ -168,7 +168,7 @@ together; see `AGENTS.md` for the full bump procedure.
 | `bootstrap.sh` | One-time fresh-machine setup |
 | `rebuild.sh` | Normal apply workflow |
 | `scripts/homebrew-preflight.sh` | Destructive cleanup preview for bootstrap and rebuild |
-| `scripts/update-homebrew.sh` | Targeted Homebrew source update used by bootstrap and rebuild |
+| `scripts/update-homebrew.sh` | Replaces `brew update` for bootstrap and rebuild: advances the brew-src pin, then refreshes taps and formula/cask data |
 | `scripts/post-switch.sh` | Pinned agents/tools plus mise runtime installation |
 | `scripts/nix-gc.sh` | Interval-gated Nix garbage collection after a successful switch |
 | `scripts/doctor.sh` | Read-only outcome checks |
@@ -300,7 +300,8 @@ exception — and leaves the pins themselves untouched.
 `scripts/doctor.sh` verifies commands, skills, and the Firstmate clone. Its
 Grok Bot tripwire fails if the monitored message, Mac Mail send, egress tunnel,
 WebAuthn proxy, or always-allowed local-tool settings turn on, or if the local
-computer-use, overlay, or Mac Mail gate turns on. Absent gate files pass;
+computer-use or overlay gate turns on. The Mac Mail gate file is not checked: it
+mirrors a vendor feature flag, not a user switch. Absent gate files pass;
 malformed or unreadable files fail. This checks switches, not effective
 permissions.
 

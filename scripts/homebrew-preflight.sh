@@ -3,6 +3,10 @@
 # Invoked by bootstrap.sh and by rebuild.sh before each darwin-rebuild switch.
 set -euo pipefail
 
+# rebuild.sh and bootstrap.sh refresh Homebrew first (scripts/update-homebrew.sh);
+# a `brew update` here would only fail against nix-homebrew's store-backed brew.
+export HOMEBREW_NO_AUTO_UPDATE=1
+
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 
 if ! command -v brew >/dev/null 2>&1; then

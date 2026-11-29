@@ -49,7 +49,10 @@ else
   fail "Grok Bot monitored settings switch is on, or $grokbot_settings is malformed or unreadable"
 fi
 
-for grokbot_gate in local-computer-use-gate.json local-computer-use-overlay-gate.json mac-mail-tools-gate.json; do
+# mac-mail-tools-gate.json is deliberately not checked: Grok Bot mirrors the
+# server-side sand_mac_mail_drafts feature flag into it, so it reports rollout to
+# the account, not a user switch. Mail sending is covered by macMailSendEnabled.
+for grokbot_gate in local-computer-use-gate.json local-computer-use-overlay-gate.json; do
   grokbot_gate_path="$HOME/.grokbot/$grokbot_gate"
   if [[ ! -e "$grokbot_gate_path" && ! -L "$grokbot_gate_path" ]]; then
     pass "Grok Bot $grokbot_gate is absent"

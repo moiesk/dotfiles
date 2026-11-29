@@ -96,7 +96,9 @@
     greedyCasks = true;
 
     onActivation = {
-      autoUpdate = true;
+      # scripts/update-homebrew.sh refreshes brew-src, taps, and API data first;
+      # `brew update` cannot work against nix-homebrew's store-backed brew.
+      autoUpdate = false;
       upgrade = true;
       cleanup = "zap";
       extraEnv = {
