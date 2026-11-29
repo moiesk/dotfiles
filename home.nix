@@ -292,6 +292,13 @@ in
 
     ".config/herdr/config.toml".source = link ".config/herdr/config.toml";
 
+    # Herdr desktop app themes. Link files, not the directory: the app writes
+    # its own shipped themes (atom-one-dark, win98) into themes/.
+    ".config/herdr-app/themes/catppuccin-mocha.json".source = link ".config/herdr-app/themes/catppuccin-mocha.json";
+    ".config/herdr-app/themes/catppuccin-macchiato.json".source = link ".config/herdr-app/themes/catppuccin-macchiato.json";
+    ".config/herdr-app/themes/catppuccin-frappe.json".source = link ".config/herdr-app/themes/catppuccin-frappe.json";
+    ".config/herdr-app/themes/catppuccin-latte.json".source = link ".config/herdr-app/themes/catppuccin-latte.json";
+
     ".claude/hooks/statusline.js".source = link ".claude/hooks/statusline.js";
 
     ".markdownlint-cli2.jsonc".source = link ".markdownlint-cli2.jsonc";
