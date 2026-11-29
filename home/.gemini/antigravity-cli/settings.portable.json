@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "read_file(/nix/store)",
+      "read_file(/etc/profiles)",
+      "read_file(/run/current-system/sw)",
+      "read_file(/nix/var/nix/profiles/default)",
+      "read_file(/opt/homebrew)"
+    ]
+  }
+}

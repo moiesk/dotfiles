@@ -25,15 +25,31 @@ materialize_mutable_file() {
   fi
 }
 
+# Portable keys win, but each tracked permissions.allow/ask/deny rule is appended
+# to the live list instead of replacing it, keeping rules the harness saved.
+# shellcheck disable=SC2016 # $live and $portable are jq variables.
+readonly UNION_PERMISSIONS_FILTER='
+  .[0] as $live
+  | .[1] as $portable
+  | reduce ("allow", "ask", "deny") as $list ($live * $portable;
+      if ($portable.permissions[$list] | type) == "array" then
+        .permissions[$list] = reduce $portable.permissions[$list][] as $rule
+          ($live.permissions[$list] // [];
+            if any(.[]; . == $rule) then . else . + [$rule] end)
+      else
+        .
+      end)
+'
+
 merge_portable_json() {
-  local live_path="$1" portable_path="$2"
+  local live_path="$1" portable_path="$2" filter="${3:-.[0] * .[1]}"
   local merged
 
   materialize_mutable_file "$live_path"
   merged="$(mktemp "$(dirname "$live_path")/.agent-config.XXXXXX")"
 
   if [[ -e "$live_path" ]]; then
-    "$JQ_BIN" -s '.[0] * .[1]' "$live_path" "$portable_path" > "$merged"
+    "$JQ_BIN" -s "$filter" "$live_path" "$portable_path" > "$merged"
   else
     "$JQ_BIN" '.' "$portable_path" > "$merged"
   fi
@@ -45,6 +61,13 @@ merge_portable_json() {
 merge_portable_json \
   "$HOME/.claude/settings.json" \
   "$DOTFILES_DIR/home/.claude/settings.portable.json"
+
+# agy writes trusted workspaces and "always allow" grants into this same file,
+# so the tracked sandbox read_file rules are unioned into it, never linked.
+merge_portable_json \
+  "$HOME/.gemini/antigravity-cli/settings.json" \
+  "$DOTFILES_DIR/home/.gemini/antigravity-cli/settings.portable.json" \
+  "$UNION_PERMISSIONS_FILTER"
 
 # Codex gets portable defaults from /etc/codex/config.toml. Its user config is
 # deliberately mutable and may be absent until Codex needs to persist a choice.

@@ -43,4 +43,26 @@ HOME="$TEST_ROOT/linked-home" \
 assert_json_value "$TEST_ROOT/linked-home/.claude/settings.json" '.model' 'linked-model'
 assert_json_value "$TEST_ROOT/linked-home/.claude/settings.json" '.theme' 'auto'
 
+# agy gets the tracked sandbox rules on a fresh home.
+assert_json_value "$TEST_ROOT/fresh-home/.gemini/antigravity-cli/settings.json" \
+  '.permissions.allow | index("read_file(/nix/store)") != null' 'true'
+
+# agy's runtime state and saved grants survive; tracked rules are appended once.
+AGY_SETTINGS="$TEST_ROOT/agy-home/.gemini/antigravity-cli/settings.json"
+mkdir -p "$(dirname "$AGY_SETTINGS")"
+printf '%s\n' '{"trustedWorkspaces":["/work/repo"],"permissions":{"allow":["command(gh)","read_file(/nix/store)"],"deny":["command(sudo *)"]}}' \
+  > "$AGY_SETTINGS"
+for _ in 1 2; do
+  HOME="$TEST_ROOT/agy-home" \
+    "$DOTFILES_DIR/scripts/materialize-agent-configs.sh" "$DOTFILES_DIR" "$(command -v jq)"
+done
+assert_json_value "$AGY_SETTINGS" '.trustedWorkspaces[0]' '/work/repo'
+assert_json_value "$AGY_SETTINGS" '.permissions.allow[0]' 'command(gh)'
+assert_json_value "$AGY_SETTINGS" '.permissions.deny[0]' 'command(sudo *)'
+assert_json_value "$AGY_SETTINGS" \
+  '[.permissions.allow[] | select(. == "read_file(/nix/store)")] | length' '1'
+assert_json_value "$AGY_SETTINGS" \
+  '(.permissions.allow | length) - 1' \
+  "$(jq '.permissions.allow | length' "$DOTFILES_DIR/home/.gemini/antigravity-cli/settings.portable.json")"
+
 printf '%s\n' 'agent config materialization tests passed'
