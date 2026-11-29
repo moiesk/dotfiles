@@ -320,15 +320,21 @@ Tool-specific portable preferences remain separate from mutable harness state:
 - Grok Build: nothing is tracked. The harness keeps its own configuration,
   credentials, and state under `~/.grok`, and this repository neither links nor
   materializes any of it.
-- Antigravity CLI: nothing is tracked. The harness keeps its settings and
-  updater state under `~/.gemini/antigravity-cli` and its Google sign-in in the
-  macOS Keychain, and this repository neither links nor materializes any of it.
+- Antigravity CLI: `home/.gemini/antigravity-cli/settings.portable.json` tracks
+  `read_file` sandbox rules for the Nix store, Nix profile, and Homebrew paths
+  so that sandboxed commands can execute from them. Home Manager adds those
+  rules to the ordinary `~/.gemini/antigravity-cli/settings.json`, keeping
+  agy's trusted workspaces and saved permission rules. Without these rules,
+  sandboxed commands from those paths fail with `Operation not permitted`. The
+  zsh `agy` function puts a `zsh` link to macOS's `/bin/zsh` first on `PATH`,
+  because agy runs commands with the first `zsh` there rather than `$SHELL`.
+  Updater state stays local, and the Google sign-in stays in the macOS Keychain.
 
 `scripts/materialize-agent-configs.sh` performs the migration after Home
 Manager removes legacy links. It accepts missing files, so first bootstrap does
-not require Claude, Codex, or Pi to have run. An existing regular file is
-preserved, and an existing readable managed symlink is converted to a regular
-file before its local values are merged.
+not require Claude, Codex, Antigravity, or Pi to have run. An existing regular
+file is preserved, and an existing readable managed symlink is converted to a
+regular file before its local values are merged.
 
 Generated state is not tracked: model and effort selections, local provider
 catalogs, auth files, histories, transcripts, caches, logs, sockets, jobs,
@@ -344,9 +350,9 @@ dark, Latte for light, plus Macchiato and Frappé) are linked individually from
 Theme selection stays in the app's untracked
 `~/.config/herdr-app/layouts/.state`; change it through the app.
 
-For agent harnesses, edit portable Claude and Codex defaults in this checkout,
-while model, effort, project trust, and Pi settings remain local under the
-harness's normal home-directory paths. Run `./rebuild.sh` to apply
+For agent harnesses, edit portable Claude, Codex, and Antigravity defaults in
+this checkout, while model, effort, project trust, and Pi settings remain local
+under the harness's normal home-directory paths. Run `./rebuild.sh` to apply
 portable-default or Nix changes.
 
 ## Nix garbage collection

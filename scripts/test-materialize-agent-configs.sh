@@ -14,8 +14,8 @@ assert_json_value() {
   fi
 }
 
-# A fresh home has no harness-created files. Claude gets portable defaults;
-# Codex and Pi remain absent until they need mutable local configuration.
+# A fresh home has no harness-created files. Claude and agy get portable
+# defaults; Codex and Pi remain absent until they need local configuration.
 HOME="$TEST_ROOT/fresh-home" \
   "$DOTFILES_DIR/scripts/materialize-agent-configs.sh" "$DOTFILES_DIR" "$(command -v jq)"
 assert_json_value "$TEST_ROOT/fresh-home/.claude/settings.json" '.theme' 'auto'
@@ -42,5 +42,27 @@ HOME="$TEST_ROOT/linked-home" \
 [[ ! -L "$TEST_ROOT/linked-home/.claude/settings.json" ]]
 assert_json_value "$TEST_ROOT/linked-home/.claude/settings.json" '.model' 'linked-model'
 assert_json_value "$TEST_ROOT/linked-home/.claude/settings.json" '.theme' 'auto'
+
+EXPECTED_AGY_RULES='["read_file(/etc/profiles)","read_file(/nix/store)","read_file(/nix/var/nix/profiles/default)","read_file(/opt/homebrew)","read_file(/run/current-system/sw)"]'
+
+# agy gets every required Nix and Homebrew sandbox rule on a fresh home.
+assert_json_value "$TEST_ROOT/fresh-home/.gemini/antigravity-cli/settings.json" \
+  '.permissions.allow | sort | @json' "$EXPECTED_AGY_RULES"
+
+# agy's runtime state and saved grants survive; tracked rules are appended once.
+AGY_SETTINGS="$TEST_ROOT/agy-home/.gemini/antigravity-cli/settings.json"
+mkdir -p "$(dirname "$AGY_SETTINGS")"
+printf '%s\n' '{"trustedWorkspaces":["/work/repo"],"permissions":{"allow":["command(gh)","read_file(/nix/store)"],"deny":["command(sudo *)"]}}' \
+  > "$AGY_SETTINGS"
+for _ in 1 2; do
+  HOME="$TEST_ROOT/agy-home" \
+    "$DOTFILES_DIR/scripts/materialize-agent-configs.sh" "$DOTFILES_DIR" "$(command -v jq)"
+done
+assert_json_value "$AGY_SETTINGS" '.trustedWorkspaces[0]' '/work/repo'
+assert_json_value "$AGY_SETTINGS" '.permissions.allow[0]' 'command(gh)'
+assert_json_value "$AGY_SETTINGS" '.permissions.deny[0]' 'command(sudo *)'
+assert_json_value "$AGY_SETTINGS" \
+  '[.permissions.allow[] | select(. != "command(gh)")] | sort | @json' \
+  "$EXPECTED_AGY_RULES"
 
 printf '%s\n' 'agent config materialization tests passed'

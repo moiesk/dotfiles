@@ -12,6 +12,12 @@ let
       "$HOME/.local/share/agent-tools/node_modules/.bin/pi" \
       "$@"
   '';
+  # agy ignores $SHELL and runs agent commands with the first `zsh` on PATH,
+  # which is Home Manager's. Putting this link first makes it run macOS's /bin/zsh.
+  agyDefaultShell = pkgs.runCommand "agy-default-shell" { } ''
+    mkdir -p "$out/bin"
+    ln -s /bin/zsh "$out/bin/zsh"
+  '';
   # Activation runs this reviewed script from the store, not from the mutable
   # working tree. shellcheck runs at build time; jq/coreutils come from the store.
   materializeAgentConfigsApp = pkgs.writeShellApplication {
@@ -203,6 +209,8 @@ in
       export GPG_TTY=$(tty)
 
       [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
+
+      agy() { PATH="${agyDefaultShell}/bin:$PATH" command agy "$@"; }
     '';
   };
 
