@@ -78,4 +78,20 @@ assert_json_value "$AGY_SETTINGS" \
   '[.permissions.allow[] | select(. != "command(gh)")] | sort | @json' \
   "$(expected_agy_rules "$TEST_ROOT/agy-home")"
 
+FIXTURE_DIR="$TEST_ROOT/other-kind-portable"
+mkdir -p "$FIXTURE_DIR/home/.claude" "$FIXTURE_DIR/home/.gemini/antigravity-cli"
+cp "$DOTFILES_DIR/home/.claude/settings.portable.json" \
+  "$FIXTURE_DIR/home/.claude/settings.portable.json"
+jq '.permissions.allow += ["command(~/bin/tool)"]' \
+  "$DOTFILES_DIR/home/.gemini/antigravity-cli/settings.portable.json" \
+  > "$FIXTURE_DIR/home/.gemini/antigravity-cli/settings.portable.json"
+HOME="$TEST_ROOT/other-kind-home" \
+  "$DOTFILES_DIR/scripts/materialize-agent-configs.sh" "$FIXTURE_DIR" "$(command -v jq)"
+assert_json_value "$TEST_ROOT/other-kind-home/.gemini/antigravity-cli/settings.json" \
+  '.permissions.allow | index("command(~/bin/tool)") != null' 'true'
+assert_json_value "$TEST_ROOT/other-kind-home/.gemini/antigravity-cli/settings.json" \
+  '.permissions.allow | sort | @json' \
+  "$(jq -cn --argjson rules "$(expected_agy_rules "$TEST_ROOT/other-kind-home")" \
+    '$rules + ["command(~/bin/tool)"] | sort')"
+
 printf '%s\n' 'agent config materialization tests passed'

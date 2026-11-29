@@ -329,11 +329,12 @@ Tool-specific portable preferences remain separate from mutable harness state:
   outside it, such as `~/.tool-versions`, stay unreadable, so the global
   `~/.config/mise` pins win there. Home Manager adds those rules to the ordinary
   `~/.gemini/antigravity-cli/settings.json`, keeping agy's trusted workspaces
-  and saved permission rules. agy only accepts absolute paths, so a tracked
-  `~/` rule is expanded to `$HOME` during that merge. Without these rules,
-  sandboxed commands from those paths fail with `Operation not permitted`. The
-  zsh `agy` function puts a `zsh` link to macOS's `/bin/zsh` first on `PATH`,
-  because agy runs commands with the first `zsh` there rather than `$SHELL`.
+  and saved permission rules. agy only accepts absolute paths, so tracked
+  `read_file(~/...)` rules are expanded to `$HOME` during that merge. Without
+  these rules, sandboxed commands from those paths fail with `Operation not
+  permitted`. The zsh `agy` function puts a `zsh` link to macOS's `/bin/zsh`
+  first on `PATH`, because agy runs commands with the first `zsh` there rather
+  than `$SHELL`.
   Updater state stays local, and the Google sign-in stays in the macOS Keychain.
 
 `scripts/materialize-agent-configs.sh` performs the migration after Home

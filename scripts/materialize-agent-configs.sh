@@ -27,12 +27,12 @@ materialize_mutable_file() {
 
 # Portable keys win, but tracked permissions.allow rules are appended to the
 # live list instead of replacing it, keeping rules the harness saved. agy only
-# accepts absolute paths, so a tracked rule written as `kind(~/path)` is
+# accepts absolute paths, so a tracked `read_file(~/path)` rule is
 # expanded to the current $HOME first.
 # shellcheck disable=SC2016 # $live, $portable, and $home are jq variables.
 readonly UNION_PERMISSIONS_FILTER='
   .[0] as $live
-  | (.[1] | .permissions.allow |= map(sub("^(?<kind>[a-z_]+)\\(~/"; "\(.kind)(\($home)/")))
+  | (.[1] | .permissions.allow |= map(sub("^read_file\\(~/"; "read_file(\($home)/")))
     as $portable
   | ($live * $portable)
   | .permissions.allow = reduce $portable.permissions.allow[] as $rule
