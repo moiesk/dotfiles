@@ -322,9 +322,15 @@ Tool-specific portable preferences remain separate from mutable harness state:
   materializes any of it.
 - Antigravity CLI: `home/.gemini/antigravity-cli/settings.portable.json` tracks
   `read_file` sandbox rules for the Nix store, Nix profile, and Homebrew paths
-  so that sandboxed commands can execute from them. Home Manager adds those
-  rules to the ordinary `~/.gemini/antigravity-cli/settings.json`, keeping
-  agy's trusted workspaces and saved permission rules. Without these rules,
+  so that sandboxed commands can execute from them. It also tracks rules for
+  mise's shims, installs, config (`~/.config/mise`), and state
+  (`~/.local/state/mise`), which the shims need to resolve and run tools such
+  as `node`. Version files inside the agy workspace still apply, but ones
+  outside it, such as `~/.tool-versions`, stay unreadable, so the global
+  `~/.config/mise` pins win there. Home Manager adds those rules to the ordinary
+  `~/.gemini/antigravity-cli/settings.json`, keeping agy's trusted workspaces
+  and saved permission rules. agy only accepts absolute paths, so a tracked
+  `~/` rule is expanded to `$HOME` during that merge. Without these rules,
   sandboxed commands from those paths fail with `Operation not permitted`. The
   zsh `agy` function puts a `zsh` link to macOS's `/bin/zsh` first on `PATH`,
   because agy runs commands with the first `zsh` there rather than `$SHELL`.

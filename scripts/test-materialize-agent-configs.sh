@@ -43,11 +43,24 @@ HOME="$TEST_ROOT/linked-home" \
 assert_json_value "$TEST_ROOT/linked-home/.claude/settings.json" '.model' 'linked-model'
 assert_json_value "$TEST_ROOT/linked-home/.claude/settings.json" '.theme' 'auto'
 
-EXPECTED_AGY_RULES='["read_file(/etc/profiles)","read_file(/nix/store)","read_file(/nix/var/nix/profiles/default)","read_file(/opt/homebrew)","read_file(/run/current-system/sw)"]'
+# agy needs absolute paths, so the tracked ~/ mise rules expand to that home.
+expected_agy_rules() {
+  jq -cn --arg home "$1" '[
+    "read_file(/etc/profiles)",
+    "read_file(/nix/store)",
+    "read_file(/nix/var/nix/profiles/default)",
+    "read_file(/opt/homebrew)",
+    "read_file(/run/current-system/sw)",
+    "read_file(\($home)/.config/mise)",
+    "read_file(\($home)/.local/share/mise/installs)",
+    "read_file(\($home)/.local/share/mise/shims)",
+    "read_file(\($home)/.local/state/mise)"
+  ] | sort'
+}
 
-# agy gets every required Nix and Homebrew sandbox rule on a fresh home.
+# agy gets every required Nix, Homebrew, and mise sandbox rule on a fresh home.
 assert_json_value "$TEST_ROOT/fresh-home/.gemini/antigravity-cli/settings.json" \
-  '.permissions.allow | sort | @json' "$EXPECTED_AGY_RULES"
+  '.permissions.allow | sort | @json' "$(expected_agy_rules "$TEST_ROOT/fresh-home")"
 
 # agy's runtime state and saved grants survive; tracked rules are appended once.
 AGY_SETTINGS="$TEST_ROOT/agy-home/.gemini/antigravity-cli/settings.json"
@@ -63,6 +76,6 @@ assert_json_value "$AGY_SETTINGS" '.permissions.allow[0]' 'command(gh)'
 assert_json_value "$AGY_SETTINGS" '.permissions.deny[0]' 'command(sudo *)'
 assert_json_value "$AGY_SETTINGS" \
   '[.permissions.allow[] | select(. != "command(gh)")] | sort | @json' \
-  "$EXPECTED_AGY_RULES"
+  "$(expected_agy_rules "$TEST_ROOT/agy-home")"
 
 printf '%s\n' 'agent config materialization tests passed'

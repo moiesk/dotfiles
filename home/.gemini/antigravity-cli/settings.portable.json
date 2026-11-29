@@ -5,7 +5,11 @@
       "read_file(/etc/profiles)",
       "read_file(/run/current-system/sw)",
       "read_file(/nix/var/nix/profiles/default)",
-      "read_file(/opt/homebrew)"
+      "read_file(/opt/homebrew)",
+      "read_file(~/.local/share/mise/shims)",
+      "read_file(~/.local/share/mise/installs)",
+      "read_file(~/.config/mise)",
+      "read_file(~/.local/state/mise)"
     ]
   }
 }
