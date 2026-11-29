@@ -25,20 +25,16 @@ materialize_mutable_file() {
   fi
 }
 
-# Portable keys win, but each tracked permissions.allow/ask/deny rule is appended
-# to the live list instead of replacing it, keeping rules the harness saved.
+# Portable keys win, but tracked permissions.allow rules are appended to the
+# live list instead of replacing it, keeping rules the harness saved.
 # shellcheck disable=SC2016 # $live and $portable are jq variables.
 readonly UNION_PERMISSIONS_FILTER='
   .[0] as $live
   | .[1] as $portable
-  | reduce ("allow", "ask", "deny") as $list ($live * $portable;
-      if ($portable.permissions[$list] | type) == "array" then
-        .permissions[$list] = reduce $portable.permissions[$list][] as $rule
-          ($live.permissions[$list] // [];
-            if any(.[]; . == $rule) then . else . + [$rule] end)
-      else
-        .
-      end)
+  | ($live * $portable)
+  | .permissions.allow = reduce $portable.permissions.allow[] as $rule
+      ($live.permissions.allow // [];
+        if any(.[]; . == $rule) then . else . + [$rule] end)
 '
 
 merge_portable_json() {
