@@ -14,8 +14,8 @@ assert_json_value() {
   fi
 }
 
-# A fresh home has no harness-created files. Claude gets portable defaults;
-# Codex and Pi remain absent until they need mutable local configuration.
+# A fresh home has no harness-created files. Claude and agy get portable
+# defaults; Codex and Pi remain absent until they need local configuration.
 HOME="$TEST_ROOT/fresh-home" \
   "$DOTFILES_DIR/scripts/materialize-agent-configs.sh" "$DOTFILES_DIR" "$(command -v jq)"
 assert_json_value "$TEST_ROOT/fresh-home/.claude/settings.json" '.theme' 'auto'

@@ -332,9 +332,9 @@ Tool-specific portable preferences remain separate from mutable harness state:
 
 `scripts/materialize-agent-configs.sh` performs the migration after Home
 Manager removes legacy links. It accepts missing files, so first bootstrap does
-not require Claude, Codex, or Pi to have run. An existing regular file is
-preserved, and an existing readable managed symlink is converted to a regular
-file before its local values are merged.
+not require Claude, Codex, Antigravity, or Pi to have run. An existing regular
+file is preserved, and an existing readable managed symlink is converted to a
+regular file before its local values are merged.
 
 Generated state is not tracked: model and effort selections, local provider
 catalogs, auth files, histories, transcripts, caches, logs, sockets, jobs,
