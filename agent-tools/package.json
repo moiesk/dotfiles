@@ -16,7 +16,8 @@
       "undici": "8.12.3",
       "openai": {
         "undici": "6.29.1"
-      }
+      },
+      "minimatch": "11.0.9"
     },
     "quota-axi": {
       "@toon-format/toon": "2.3.1"
