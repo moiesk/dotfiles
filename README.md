@@ -203,8 +203,8 @@ fails on a committed privileged pin that is itself still inside the cooldown
 unless a valid Firstmate dependency-floor exception covers it (see `TRUST.md`
 and the preflight below).
 
-`quota-axi`'s transitive security override and its accepted output-contract and
-execution boundaries are documented in `TRUST.md`.
+The Pi and `quota-axi` transitive security overrides, and `quota-axi`'s accepted
+output-contract and execution boundaries, are documented in `TRUST.md`.
 
 Nix-managed wrappers invoke the exact mise-pinned Node runtime directly, so
 they do not depend on an agent session's inherited shell initialization or Node
