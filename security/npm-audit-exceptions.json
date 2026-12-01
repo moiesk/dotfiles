@@ -1,1 +1,8 @@
-{}
+{
+  "GHSA-ghv9-86vm-4v8m": {
+    "projects": ["agent-tools"],
+    "expires": "2026-12-07",
+    "reason": "cross-spawn 7.0.6 reaches the agent-tools prefix through @earendil-works/pi-coding-agent (directly and via @earendil-works/pi-mcp), chrome-devtools-axi (via @modelcontextprotocol/sdk), and lavish-axi. The advisory affects cross-spawn >=7.0.0 <7.1.0; the fixed 7.1.x releases were published 2026-11-28 and 2026-11-29 (7.1.2) and are inside the 7-day release cooldown until about 2026-12-06. Adopt cross-spawn 7.1.x after the cooldown, then remove this exception.",
+    "compensatingControl": "The advisory is Windows-only: it concerns cross-spawn running batch files (.bat/.cmd) through cmd.exe, and states that other platforms are not affected. This configuration targets macOS only (flake.nix defines just darwinConfigurations.mac), and the CI audit runs on Linux. The exception is scoped to agent-tools and expires after one week."
+  }
+}
