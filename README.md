@@ -357,6 +357,14 @@ dark, Latte for light, plus Macchiato and Frappé) are linked individually from
 Theme selection stays in the app's untracked
 `~/.config/herdr-app/layouts/.state`; change it through the app.
 
+Rex keeps its settings in macOS user defaults rather than a file, so
+`rex.nix` writes them with `defaults` on every rebuild: appearance, layout,
+server options, and the Catppuccin Mocha/Latte custom themes stored in
+`home/rex/custom-themes.json`. Tracked values win over changes made in Rex's
+Settings window, so record a setting in `rex.nix` to keep it. Window frames,
+paired sync hosts, and other per-machine state stay untracked. Rex itself is
+installed from its DMG, not by this flake.
+
 For agent harnesses, edit portable Claude, Codex, and Antigravity defaults in
 this checkout, while model, effort, project trust, and Pi settings remain local
 under the harness's normal home-directory paths. Run `./rebuild.sh` to apply
