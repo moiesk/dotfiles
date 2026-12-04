@@ -70,6 +70,9 @@ Pi remains rolling, but `agent-tools/package.json` overrides its transitive
 `minimatch` dependency to 11.0.9. Pi 1.7.0 pins vulnerable `minimatch` 11.0.3;
 the override clears GHSA-cf2h-pxjq-68xw while the Pi release can still advance.
 Remove the override when Pi adopts a fixed `minimatch` release.
+Pi 1.8.0 also pulls vulnerable `@stablelib/ed25519` 1.0.3 through
+`@anthropic-ai/sdk` → `standardwebhooks`. The override to 2.1.1 clears
+GHSA-x3ff-w252-2g7j; remove it when that dependency chain adopts a fixed release.
 
 `grok-build` is xAI's terminal coding agent
 ([`x.ai/build`](https://x.ai/build)), distributed as an official
