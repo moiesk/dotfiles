@@ -3,10 +3,16 @@
 # Tracked values win: change a setting here (or re-export it from the app)
 # rather than only in Rex's Settings window, or the next rebuild reverts it.
 #
-# Deliberately untracked, because they are per-machine or app state: window
+# Deliberately untracked, because they are per-machine or live app state:
+# Remote Control (rex.client.remoteControl), Sparkle's update preferences
+# (SUAutomaticallyUpdate, SUEnableAutomaticChecks) and bookkeeping, window
 # frames, last focused session, program activity, RexSync.servers (paired
-# hosts), the cached local-server route, onboarding/migration flags, the
-# launch keyboard layout, and Sparkle's update bookkeeping.
+# hosts), the cached local-server route, onboarding/migration flags, and the
+# launch keyboard layout.
+#
+# Custom themes are replaced wholesale on every rebuild, so a theme created in
+# Rex's UI is deleted unless it is exported here first. To re-export them:
+#   defaults export com.superlogical.rex - | python3 -c 'import plistlib,sys,json;print(json.dumps(json.loads(plistlib.loads(sys.stdin.buffer.read())["Workspace.customThemes"]),indent=2,sort_keys=True))' > home/rex/custom-themes.json
 { config, ... }:
 let
   domain = "com.superlogical.rex";
@@ -29,14 +35,14 @@ in
     "Workspace.tabStyle" = "horizontal";
 
     "rex.agents.names-sessions" = false;
-    "rex.client.remoteControl" = true;
     "rex.server.automatic-restart-enabled" = true;
     "rex.server.block-plugin-reload-enabled" = false;
     "rex.server.run-mode" = "bundled";
-    "rex.server.web-client-origin-patterns" = [ "https://rex.superlogical.com" ];
-
-    SUAutomaticallyUpdate = true;
-    SUEnableAutomaticChecks = true;
+    # The web client is deliberately disabled as far as Rex allows: no custom
+    # browser origins may open Rex WebSocket streams. Rex 1.0 always allows its
+    # own hosted client (https://rex.superlogical.com) regardless of this list
+    # and offers no setting to turn that off.
+    "rex.server.web-client-origin-patterns" = [ ];
   };
 
   # Runs after targets.darwin.defaults' own import step. The theme file is

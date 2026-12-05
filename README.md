@@ -361,9 +361,22 @@ Rex keeps its settings in macOS user defaults rather than a file, so
 `rex.nix` writes them with `defaults` on every rebuild: appearance, layout,
 server options, and the Catppuccin Mocha/Latte custom themes stored in
 `home/rex/custom-themes.json`. Tracked values win over changes made in Rex's
-Settings window, so record a setting in `rex.nix` to keep it. Window frames,
-paired sync hosts, and other per-machine state stay untracked. Rex itself is
-installed from its DMG, not by this flake.
+Settings window, so record a setting in `rex.nix` to keep it. Remote Control,
+the automatic-update preferences, window frames, paired sync hosts, and other
+per-machine state stay untracked live app state. The web client is
+deliberately disabled as far as Rex allows: the allowed web-client origins are
+tracked as an empty list, so no custom origin can connect, but Rex 1.0 always
+allows its own hosted client (`https://rex.superlogical.com`) and has no
+setting to turn that off. Rex itself is installed from its DMG, not by this
+flake.
+
+The rebuild replaces Rex's custom theme list wholesale, so a theme created in
+Rex's UI is deleted unless you export it first. To re-export the themes into
+this checkout, run:
+
+```sh
+defaults export com.superlogical.rex - | python3 -c 'import plistlib,sys,json;print(json.dumps(json.loads(plistlib.loads(sys.stdin.buffer.read())["Workspace.customThemes"]),indent=2,sort_keys=True))' > home/rex/custom-themes.json
+```
 
 For agent harnesses, edit portable Claude, Codex, and Antigravity defaults in
 this checkout, while model, effort, project trust, and Pi settings remain local
