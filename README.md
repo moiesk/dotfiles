@@ -367,8 +367,14 @@ per-machine state stay untracked live app state. The web client is
 deliberately disabled as far as Rex allows: the allowed web-client origins are
 tracked as an empty list, so no custom origin can connect, but Rex 1.0 always
 allows its own hosted client (`https://rex.superlogical.com`) and has no
-setting to turn that off. Rex itself is installed from its DMG, not by this
-flake.
+setting to turn that off. Rex itself is installed by the `rex-app` Homebrew
+cask and keeps updating itself through Sparkle; rebuilds do not upgrade it.
+A copy installed by hand from the DMG must be adopted once before the first
+rebuild, or the Homebrew step of the rebuild fails on the existing app:
+
+```sh
+brew install --cask --adopt rex-app
+```
 
 The rebuild replaces Rex's custom theme list wholesale, so a theme created in
 Rex's UI is deleted unless you export it first. To re-export the themes into

@@ -84,6 +84,19 @@
       "porting-kit"
       "qlmarkdown"
       "raycast"
+      # Rex, the daily terminal; rex.nix tracks its settings. The cask also
+      # links the `rex` CLI into Homebrew's bin. Rex updates itself through
+      # Sparkle, so Homebrew stays off its upgrades: a cask upgrade runs the
+      # cask's uninstall steps, which `launchctl remove` the Rex server
+      # (com.superlogical.rex.server.*) and so end every live Rex session,
+      # including one running the rebuild. greedy = false keeps `brew bundle`
+      # from upgrading this auto-updating cask under greedyCasks.
+      # A hand-installed /Applications/Rex.app must be adopted once before the
+      # first rebuild: brew install --cask --adopt rex-app
+      {
+        name = "rex-app";
+        greedy = false;
+      }
       "suspicious-package"
       # Tailscale's standalone macOS app; it ships its own `tailscale` CLI, so
       # the CLI-only `tailscale` formula is deliberately not declared.
