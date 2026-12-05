@@ -84,6 +84,18 @@
       "porting-kit"
       "qlmarkdown"
       "raycast"
+      # Rex, the daily terminal; rex.nix tracks its settings. The cask also
+      # links the `rex` CLI into Homebrew's bin. Rex updates itself through
+      # Sparkle, so Homebrew stays off its upgrades: a cask upgrade runs the
+      # cask's uninstall steps, which `launchctl remove` the Rex server
+      # (com.superlogical.rex.server.*) and so end every live Rex session,
+      # including one running the rebuild. The activation bundle does not
+      # upgrade installed casks; post-switch skips Rex when upgrading others.
+      # See README.md for adopting an existing hand-installed app.
+      {
+        name = "rex-app";
+        greedy = false;
+      }
       "suspicious-package"
       # Tailscale's standalone macOS app; it ships its own `tailscale` CLI, so
       # the CLI-only `tailscale` formula is deliberately not declared.
@@ -94,19 +106,19 @@
       "zed"
     ];
 
-    # Always converge casks to Homebrew's latest available version, including
-    # self-updating and unversioned apps that normal upgrades may skip.
+    # Converge casks other than Rex to Homebrew's latest available version.
     greedyCasks = true;
 
     onActivation = {
       # scripts/update-homebrew.sh refreshes brew-src, taps, and API data first;
       # `brew update` cannot work against nix-homebrew's store-backed brew.
       autoUpdate = false;
-      upgrade = true;
+      upgrade = false;
       cleanup = "zap";
       extraEnv = {
         HOMEBREW_NO_ANALYTICS = "1";
         HOMEBREW_NO_ENV_HINTS = "1";
+        HOMEBREW_NO_INSTALL_UPGRADE = "1";
       };
     };
   };

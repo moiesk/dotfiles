@@ -27,8 +27,9 @@ if [[ "$status" -ne 0 ]]; then
   exit 2
 fi
 
-if [[ -s "$stdout_file" ]]; then
+outdated_packages="$(awk '$0 != "rex-app"' "$stdout_file")"
+if [[ -n "$outdated_packages" ]]; then
   printf 'Homebrew packages remain outdated: '
-  print_lines "$stdout_file"
+  printf '%s\n' "$outdated_packages" | print_lines
   exit 1
 fi

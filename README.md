@@ -61,14 +61,16 @@ and without an interactive terminal the rebuild refuses to zap rather than doing
 it silently.
 
 Rebuilds first advance Homebrew's own source revision in `flake.lock`, then
-update package metadata and greedily upgrade every declared cask. Updating the
-Homebrew interpreter first prevents new formula or cask DSL methods from
-breaking activation before an upgrade can run. The newly selected revision is
-still recorded in the lock file, so the applied system remains reproducible and
-the lock-file change should be committed with the next project change. This
-intentionally favors the latest available release, including for self-updating
-or unversioned apps such as agent harnesses. The final doctor check fails if any
-Homebrew formula or cask is still outdated. Cask and formula harnesses
+update package metadata and greedily upgrade declared casks except Rex.
+Updating the Homebrew interpreter first prevents new formula or cask DSL
+methods from breaking activation before an upgrade can run. The newly selected
+revision is still recorded in the lock file, so the applied system remains
+reproducible and the lock-file change should be committed with the next project
+change. This intentionally favors the latest available release, including for
+self-updating or unversioned apps such as agent harnesses. Rex updates itself
+through Sparkle.
+The final doctor check fails if any Homebrew formula or cask other than Rex is
+still outdated. Cask and formula harnesses
 upgrade through Homebrew, while Pi (`@earendil-works/pi-coding-agent`) is
 installed from its latest npm release on every rebuild by
 `scripts/post-switch.sh`, with the doctor confirming it is present. The
@@ -367,8 +369,21 @@ per-machine state stay untracked live app state. The web client is
 deliberately disabled as far as Rex allows: the allowed web-client origins are
 tracked as an empty list, so no custom origin can connect, but Rex 1.0 always
 allows its own hosted client (`https://rex.superlogical.com`) and has no
-setting to turn that off. Rex itself is installed from its DMG, not by this
-flake.
+setting to turn that off. Rex itself is installed by the `rex-app` Homebrew
+cask and keeps updating itself through Sparkle; rebuilds do not upgrade it.
+A copy installed by hand from the DMG is adopted by Homebrew Bundle on the first
+rebuild. To adopt it ahead of time, run:
+
+```sh
+brew install --cask --adopt rex-app
+```
+
+Homebrew accepts a Sparkle-updated Rex even if its build differs from the cask
+artifact because the cask declares `auto_updates true`. If adoption fails for
+another reason and the existing app must be replaced, switch to a different
+terminal app, quit Rex, then run `brew install --cask --force rex-app` there.
+Quitting Rex ends its live sessions. The replacement does not zap its macOS
+defaults settings; Sparkle can update the cask-installed app afterwards.
 
 The rebuild replaces Rex's custom theme list wholesale, so a theme created in
 Rex's UI is deleted unless you export it first. To re-export the themes into
