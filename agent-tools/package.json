@@ -18,7 +18,7 @@
       "openai": {
         "undici": "6.29.1"
       },
-      "minimatch": "11.0.9",
+      "minimatch": "11.0.10",
       "@stablelib/ed25519": "2.1.1"
     },
     "quota-axi": {
