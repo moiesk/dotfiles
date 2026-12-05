@@ -89,8 +89,8 @@
       # Sparkle, so Homebrew stays off its upgrades: a cask upgrade runs the
       # cask's uninstall steps, which `launchctl remove` the Rex server
       # (com.superlogical.rex.server.*) and so end every live Rex session,
-      # including one running the rebuild. greedy = false keeps `brew bundle`
-      # from upgrading this auto-updating cask under greedyCasks.
+      # including one running the rebuild. The activation bundle does not
+      # upgrade installed casks; post-switch skips Rex when upgrading others.
       # A hand-installed /Applications/Rex.app must be adopted once before the
       # first rebuild: brew install --cask --adopt rex-app
       {
@@ -107,19 +107,19 @@
       "zed"
     ];
 
-    # Always converge casks to Homebrew's latest available version, including
-    # self-updating and unversioned apps that normal upgrades may skip.
+    # Converge casks other than Rex to Homebrew's latest available version.
     greedyCasks = true;
 
     onActivation = {
       # scripts/update-homebrew.sh refreshes brew-src, taps, and API data first;
       # `brew update` cannot work against nix-homebrew's store-backed brew.
       autoUpdate = false;
-      upgrade = true;
+      upgrade = false;
       cleanup = "zap";
       extraEnv = {
         HOMEBREW_NO_ANALYTICS = "1";
         HOMEBREW_NO_ENV_HINTS = "1";
+        HOMEBREW_NO_INSTALL_UPGRADE = "1";
       };
     };
   };

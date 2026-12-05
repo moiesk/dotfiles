@@ -370,7 +370,9 @@ allows its own hosted client (`https://rex.superlogical.com`) and has no
 setting to turn that off. Rex itself is installed by the `rex-app` Homebrew
 cask and keeps updating itself through Sparkle; rebuilds do not upgrade it.
 A copy installed by hand from the DMG must be adopted once before the first
-rebuild, or the Homebrew step of the rebuild fails on the existing app:
+rebuild, or the Homebrew step of the rebuild fails on the existing app. Homebrew
+allows adoption of a Sparkle-updated Rex even when its build differs from the
+cask artifact because the cask declares `auto_updates true`:
 
 ```sh
 brew install --cask --adopt rex-app

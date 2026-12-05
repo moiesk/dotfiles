@@ -11,16 +11,18 @@ refresh_gpg_keybox() {
 }
 export PATH="$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:$HOME/.local/bin:$HOME/.bun/bin:/opt/homebrew/bin:$PATH"
 
-# nix-darwin's `onActivation.upgrade` runs `brew bundle --upgrade`, which only
-# upgrades declared leaves and casks. Transitive dependencies (e.g. sqlite and
-# pkgconf under vips, fluid-synth under scummvm) are left behind whenever the
-# declared leaf is not itself outdated, so `brew outdated` keeps flagging them
-# and doctor.sh fails forever. Converge the whole installed closure to latest
-# here, matching homebrew.nix's greedy/upgrade/zap intent.
+# Activation installs missing declared packages without upgrading installed
+# ones. Upgrade declared packages here, excluding Rex. Transitive formulae
+# (e.g. sqlite and pkgconf under vips, fluid-synth under scummvm) can remain
+# outdated when their declared leaf is current, so upgrade those separately.
 if command -v brew >/dev/null 2>&1; then
+  say "upgrading declared Homebrew packages except Rex"
+  nix eval --raw "$DOTFILES_DIR#darwinConfigurations.mac.config.homebrew.brewfile" | \
+    HOMEBREW_BUNDLE_CASK_SKIP=rex-app HOMEBREW_NO_AUTO_UPDATE=1 \
+    HOMEBREW_NO_ANALYTICS=1 HOMEBREW_NO_ENV_HINTS=1 brew bundle --file=- --upgrade
   say "upgrading Homebrew dependency closure to latest"
   HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ANALYTICS=1 HOMEBREW_NO_ENV_HINTS=1 \
-    brew upgrade
+    brew upgrade --formula
 fi
 
 say "installing mise runtimes"
