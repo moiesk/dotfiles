@@ -157,6 +157,13 @@ nix flake update treehouse no-mistakes   # name only the inputs you intend to mo
 For the `*-axi` tools, the flake input is only one of three pins that must move
 together; see `AGENTS.md` for the full bump procedure.
 
+## Zsh history
+
+Interactive Zsh sessions use `~/.history`. Sessions started with a nonempty
+`FM_AGENT_SHELL` write to `~/.history-agents` instead. Firstmate's current
+Rex worker launch does not set this marker before Zsh starts, so its typed
+launch commands still enter `~/.history`.
+
 ## Repository map
 
 | Path | Purpose |

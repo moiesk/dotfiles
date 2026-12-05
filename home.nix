@@ -183,10 +183,9 @@ in
       save = 50000;
     };
     initContent = ''
-      # Firstmate opens agent terminal tabs with FM_AGENT_SHELL=1 already in the
-      # environment, then types launch lines into them. Those lines go to their own
-      # file so ~/.history keeps only commands typed by hand. zsh loads HISTFILE
-      # only after the startup files finish, so this takes effect before any command.
+      # Shells started with FM_AGENT_SHELL redirect later history writes to a
+      # separate file. The marker must be present before zsh starts so typed
+      # launch commands use that file too.
       if [[ -n ''${FM_AGENT_SHELL-} ]]; then
         HISTFILE="${config.home.homeDirectory}/.history-agents"
       fi
