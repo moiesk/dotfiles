@@ -10,5 +10,17 @@
     "expires": "2026-12-07",
     "reason": "cross-spawn 7.0.6 in the agent-tools prefix is pulled by chrome-devtools-axi (via @modelcontextprotocol/sdk) and lavish-axi. The advisory affects cross-spawn >=7.0.4 <7.1.0; fixed 7.1.x releases were published 2026-11-28 and 2026-11-29 (7.1.2) and remain inside the 7-day release cooldown. Adopt cross-spawn 7.1.x after the cooldown, then remove this exception.",
     "compensatingControl": "The advisory is Windows-only: it concerns cross-spawn passing arguments through cmd.exe, and states that other platforms are not affected. This configuration targets macOS only (flake.nix defines just darwinConfigurations.mac), and the CI audit runs on Linux. The exception is scoped to agent-tools and expires with the existing cross-spawn exception."
+  },
+  "GHSA-w3gc-668g-rf8f": {
+    "projects": ["agent-tools"],
+    "expires": "2026-12-07",
+    "reason": "cross-spawn 7.0.6 in the agent-tools prefix is pulled by lavish-axi. The advisory affects cross-spawn >=7.0.0 <7.1.1; fixed 7.1.x releases remain inside the existing seven-day cooldown. Adopt cross-spawn 7.1.x after the cooldown, then remove this exception with the other cross-spawn exceptions.",
+    "compensatingControl": "The advisory is Windows-only: it concerns commands passed through cmd.exe, and states that other platforms are not affected. This configuration targets macOS only (flake.nix defines just darwinConfigurations.mac), and the CI audit runs on Linux. The exception is scoped to agent-tools and expires with the existing cross-spawn exceptions."
+  },
+  "GHSA-3924-r96c-gp9w": {
+    "projects": ["agent-tools"],
+    "expires": "2026-12-07",
+    "reason": "minimatch 11.0.9 in the agent-tools prefix is pinned by @earendil-works/pi-coding-agent 1.8.0 and held there by the agent-tools override. The advisory (low) affects minimatch >=11.0.6 <=11.0.9; the fixed 11.0.10 was published 2026-11-30T19:39Z and is inside the 7-day release cooldown until 2026-12-07T19:39Z. Move the override to 11.0.10 after the cooldown, then remove this exception.",
+    "compensatingControl": "Low-severity cache-key weighting bypass in minimatch's shared matcher cache; minimatch 11.0.10 clears the release cooldown on 2026-12-07, when the override moves to it. The exception is scoped to agent-tools and expires then."
   }
 }
