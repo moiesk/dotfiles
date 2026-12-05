@@ -67,8 +67,11 @@ therefore **absent from the third-party inventory below** — they carry no rows
 and neither do Grok Build or the Antigravity CLI.
 
 Pi remains rolling, but `agent-tools/package.json` overrides its transitive
-`minimatch` dependency to 11.0.10. Pi 1.8.0 pins vulnerable `minimatch` 11.0.9;
-the override clears GHSA-cf2h-pxjq-68xw and GHSA-3924-r96c-gp9w while the Pi release can still advance.
+`minimatch` dependency to 11.0.9. Pi 1.7.0 pinned vulnerable `minimatch` 11.0.3;
+the override clears GHSA-cf2h-pxjq-68xw while the Pi release can still advance.
+Pi 1.8.0 pins `minimatch` 11.0.9, which GHSA-3924-r96c-gp9w (fixed in 11.0.10)
+still affects; that advisory has a short npm-audit exception until 11.0.10
+clears its release cooldown on 2026-12-07.
 Remove the override when Pi adopts a fixed `minimatch` release.
 Pi 1.8.0 also pulls vulnerable `@stablelib/ed25519` 1.0.3 through
 `@anthropic-ai/sdk` → `standardwebhooks`. The override to 2.1.1 clears
