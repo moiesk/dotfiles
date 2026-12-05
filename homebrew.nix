@@ -91,8 +91,7 @@
       # (com.superlogical.rex.server.*) and so end every live Rex session,
       # including one running the rebuild. The activation bundle does not
       # upgrade installed casks; post-switch skips Rex when upgrading others.
-      # A hand-installed /Applications/Rex.app must be adopted once before the
-      # first rebuild: brew install --cask --adopt rex-app
+      # See README.md for adopting an existing hand-installed app.
       {
         name = "rex-app";
         greedy = false;
