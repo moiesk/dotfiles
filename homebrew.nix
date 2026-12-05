@@ -85,6 +85,9 @@
       "qlmarkdown"
       "raycast"
       "suspicious-package"
+      # Tailscale's standalone macOS app; it ships its own `tailscale` CLI, so
+      # the CLI-only `tailscale` formula is deliberately not declared.
+      "tailscale-app"
       "taskexplorer"
       "utm"
       "vlc"
