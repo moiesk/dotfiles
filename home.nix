@@ -183,6 +183,14 @@ in
       save = 50000;
     };
     initContent = ''
+      # Firstmate opens agent terminal tabs with FM_AGENT_SHELL=1 already in the
+      # environment, then types launch lines into them. Those lines go to their own
+      # file so ~/.history keeps only commands typed by hand. zsh loads HISTFILE
+      # only after the startup files finish, so this takes effect before any command.
+      if [[ -n ''${FM_AGENT_SHELL-} ]]; then
+        HISTFILE="${config.home.homeDirectory}/.history-agents"
+      fi
+
       # A shell that only runs a command (zsh -i -c ..., such as the no-mistakes
       # daemon's login-shell probe) never reaches a prompt, so mise's per-directory
       # hook would freeze the PATH it computed at startup into every child process.
