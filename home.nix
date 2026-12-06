@@ -183,6 +183,13 @@ in
       save = 50000;
     };
     initContent = ''
+      # Shells started with FM_AGENT_SHELL redirect later history writes to a
+      # separate file. The marker must be present before zsh starts so typed
+      # launch commands use that file too.
+      if [[ -n ''${FM_AGENT_SHELL-} ]]; then
+        HISTFILE="${config.home.homeDirectory}/.history-agents"
+      fi
+
       # A shell that only runs a command (zsh -i -c ..., such as the no-mistakes
       # daemon's login-shell probe) never reaches a prompt, so mise's per-directory
       # hook would freeze the PATH it computed at startup into every child process.
