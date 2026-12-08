@@ -67,11 +67,9 @@ therefore **absent from the third-party inventory below** — they carry no rows
 and neither do Grok Build or the Antigravity CLI.
 
 Pi remains rolling, but `agent-tools/package.json` overrides its transitive
-`minimatch` dependency to 11.0.9. Pi 1.7.0 pinned vulnerable `minimatch` 11.0.3;
-the override clears GHSA-cf2h-pxjq-68xw while the Pi release can still advance.
-Pi 1.8.0 pins `minimatch` 11.0.9, which GHSA-3924-r96c-gp9w (fixed in 11.0.10)
-still affects; that advisory has a short npm-audit exception until 11.0.10
-clears its release cooldown on 2026-12-07.
+`minimatch` dependency to 11.0.10. Pi 1.7.0 pinned vulnerable `minimatch` 11.0.3,
+and Pi 1.8.0 pins 11.0.9; the override clears GHSA-cf2h-pxjq-68xw and
+GHSA-3924-r96c-gp9w while the Pi release can still advance.
 Remove the override when Pi adopts a fixed `minimatch` release.
 Pi 1.8.0 also pulls vulnerable `@stablelib/ed25519` 1.0.3 through
 `@anthropic-ai/sdk` → `standardwebhooks`. The override to 2.1.1 clears
@@ -144,7 +142,7 @@ require the fail-closed privileged release checker.
 
 | Upstream | Pinned at | Capability granted | Why it is trusted |
 |---|---|---|---|
-| [`kunchenguid/lavish-axi`](https://github.com/kunchenguid/lavish-axi) | `lavish-axi-v0.1.99` (flake input + npm `lavish-axi@0.1.99`) | Renders agent responses into reviewable HTML artifacts. Upstream 0.1.60+ automatically adds a Tailscale listener when available unless `LAVISH_AXI_HOST` is explicitly set; this managed configuration sets `LAVISH_AXI_HOST=127.0.0.1`, which disables automatic Tailscale binding and keeps the review server loopback-only by default. The `share` command preserves hosted publishing as an explicit opt-in. | Pinned to an exact release; the managed loopback default prevents automatic network exposure, and hosted sharing remains output-only and explicitly initiated. |
+| [`kunchenguid/lavish-axi`](https://github.com/kunchenguid/lavish-axi) | `lavish-axi-v0.1.100` (flake input + npm `lavish-axi@0.1.100`) | Renders agent responses into reviewable HTML artifacts. Upstream 0.1.60+ automatically adds a Tailscale listener when available unless `LAVISH_AXI_HOST` is explicitly set; this managed configuration sets `LAVISH_AXI_HOST=127.0.0.1`, which disables automatic Tailscale binding and keeps the review server loopback-only by default. The `share` command preserves hosted publishing as an explicit opt-in. | Pinned to an exact release; the managed loopback default prevents automatic network exposure, and hosted sharing remains output-only and explicitly initiated. |
 | [`kunchenguid/tasks-axi`](https://github.com/kunchenguid/tasks-axi) | `tasks-axi-v0.2.6` (flake input + npm `tasks-axi@0.2.6`) | Manages a local, hand-editable `backlog.md` task list. | Pinned to an exact release; operates on a local text backlog, no privileged capability. |
 | [`jundot/omlx`](https://github.com/jundot/omlx) | Homebrew formula (rolling; trusted tap + `autoUpdate` + `upgrade`) | **Local model serving** — when launched, reads local model files, downloads models and resources, writes settings, logs, and disk-backed caches, and exposes OpenAI-compatible and administration endpoints on localhost by default; optional clustering can connect to other Macs. | Owner-approved rolling exception for an open-source, Apache-licensed Apple Silicon inference server. The formula verifies the selected tagged source archive, but the tap, version, and digest advance without a repository pin or cooldown. |
 | [`securitypedant/octomon`](https://github.com/securitypedant/octomon) | Homebrew formula (rolling; trusted `securitypedant/octomon` tap + `autoUpdate` + `upgrade`) | **Network diagnostics** — when launched, probes network paths and external endpoints, observes interface and per-process traffic, and stores network history and configuration locally. Optional alert flags can send notifications, POST to a webhook, or run a user-supplied command. | The upstream's documented macOS installation uses its dedicated Homebrew tap. The tap and formula advance without a repository pin or cooldown; the tap is trusted so Homebrew can install and upgrade it during rebuilds. |

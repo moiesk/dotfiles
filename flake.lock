@@ -74,16 +74,16 @@
     "lavish-axi": {
       "flake": false,
       "locked": {
-        "lastModified": 1795706431,
-        "narHash": "sha256-oBm4Bm8RcKf3wPBYQvZBJS9iyJrGJQOqMXuAeA6hwp0=",
+        "lastModified": 1795966141,
+        "narHash": "sha256-vOiGY3eMXWhtCnTBYVBD1Nj1g+29TbDK2E+D7WaVMOk=",
         "owner": "kunchenguid",
         "repo": "lavish-axi",
-        "rev": "cae271b747a92e47a6df544920c06590d2896d5c",
+        "rev": "952b80866d6076773667e1b2ff2abe22eb79fd97",
         "type": "github"
       },
       "original": {
         "owner": "kunchenguid",
-        "ref": "lavish-axi-v0.1.99",
+        "ref": "lavish-axi-v0.1.100",
         "repo": "lavish-axi",
         "type": "github"
       }
