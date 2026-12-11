@@ -40,7 +40,7 @@
     };
 
     gh-axi = {
-      url = "github:kunchenguid/gh-axi/gh-axi-v0.1.52";
+      url = "github:kunchenguid/gh-axi/gh-axi-v0.1.53";
       flake = false;
     };
 
