@@ -36,16 +36,16 @@
     "gh-axi": {
       "flake": false,
       "locked": {
-        "lastModified": 1795100566,
-        "narHash": "sha256-PN8ue61qBmtzJ1xGzwH6lOoVbXhTwJhlh3NGFfSV5kE=",
+        "lastModified": 1796223411,
+        "narHash": "sha256-799bHizTuLD2R08YP/WBqxCq5c58qR4aas+Z1eTnn3Q=",
         "owner": "kunchenguid",
         "repo": "gh-axi",
-        "rev": "5a526599c9fa5a76b650079f5e9dbb1c1874a6ce",
+        "rev": "e25fb5723d7367a5e0173d2c357c173be5ff9068",
         "type": "github"
       },
       "original": {
         "owner": "kunchenguid",
-        "ref": "gh-axi-v0.1.52",
+        "ref": "gh-axi-v0.1.53",
         "repo": "gh-axi",
         "type": "github"
       }
