@@ -26,7 +26,7 @@ let
     text = builtins.readFile ./scripts/materialize-agent-configs.sh;
   };
   # Go 1.26.12 includes fixes for GO-2026-6809 (crypto/x509), GO-2026-6859
-  # (net/http), and GO-2026-7037 (standard library; affects 1.26.12). The
+  # (net/http), and GO-2026-7037 (standard library; fixed in 1.26.12). The
   # followed nixpkgs-26.05-darwin channel still ships an older Go. Only
   # treehouse and no-mistakes use this override; return to pkgs.buildGoModule
   # and the upstream treehouse package when the channel carries Go >= 1.26.12.
