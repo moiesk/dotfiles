@@ -232,21 +232,22 @@
     },
     "treehouse": {
       "inputs": {
+        "flake-compat": [],
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1787274825,
-        "narHash": "sha256-3BqjnaVxgKRIW03SpUycoCx50Eo/IIqKnUBsoyq4310=",
+        "lastModified": 1793366452,
+        "narHash": "sha256-mWXCKpytKSnViyDoDghpRyE2fC+qJIWmIGN+MHSmw+0=",
         "owner": "kunchenguid",
         "repo": "treehouse",
-        "rev": "4dfed5955c6a9ed96bec5ef8b38e493fe8c446a6",
+        "rev": "f168807c583ec3afaec7635806b3688d5530e945",
         "type": "github"
       },
       "original": {
         "owner": "kunchenguid",
-        "ref": "v2.2.0",
+        "ref": "v3.1.8",
         "repo": "treehouse",
         "type": "github"
       }

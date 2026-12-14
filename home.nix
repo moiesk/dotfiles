@@ -43,8 +43,11 @@ let
     inherit (upstreamTreehouse) pname version src vendorHash;
     # buildGoModule appends -buildid= itself and warns when it is passed in.
     ldflags = pkgs.lib.remove "-buildid=" upstreamTreehouse.ldflags;
-    # Mirrors the upstream package; mkDerivation does not expose it as an attr.
-    nativeCheckInputs = [ pkgs.git ];
+    # Mirror the upstream package's check setup; mkDerivation does not expose
+    # these as attrs. Upstream disables checks because its e2e tests need
+    # network and filesystem access the Nix sandbox does not provide.
+    nativeCheckInputs = [ pkgs.git pkgs.python3 ];
+    doCheck = false;
   };
   noMistakesVersion = "1.106.1";
   noMistakes = buildGoModuleGo1_26_11 {
