@@ -20,8 +20,10 @@
     nix-homebrew.inputs.brew-src.follows = "brew-src";
 
     treehouse = {
-      url = "github:kunchenguid/treehouse/v2.2.0";
+      url = "github:kunchenguid/treehouse/v3.1.8";
       inputs.nixpkgs.follows = "nixpkgs";
+      # Unused by treehouse's flake outputs; keep it out of the lock.
+      inputs.flake-compat.follows = "";
     };
 
     no-mistakes = {
