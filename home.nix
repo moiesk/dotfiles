@@ -25,21 +25,21 @@ let
     runtimeInputs = [ pkgs.jq pkgs.coreutils ];
     text = builtins.readFile ./scripts/materialize-agent-configs.sh;
   };
-  # Go 1.26.11 includes fixes for GO-2026-6809 (crypto/x509) and
-  # GO-2026-6859 (net/http). The followed nixpkgs-26.05-darwin channel still
-  # ships an older Go. Only treehouse and no-mistakes use this override; return
-  # to pkgs.buildGoModule and the upstream treehouse package when the channel
-  # carries Go >= 1.26.11.
-  go_1_26_11 = pkgs.go_1_26.overrideAttrs (_: {
-    version = "1.26.11";
+  # Go 1.26.12 includes fixes for GO-2026-6809 (crypto/x509), GO-2026-6859
+  # (net/http), and GO-2026-7037 (standard library; affects 1.26.12). The
+  # followed nixpkgs-26.05-darwin channel still ships an older Go. Only
+  # treehouse and no-mistakes use this override; return to pkgs.buildGoModule
+  # and the upstream treehouse package when the channel carries Go >= 1.26.12.
+  go_1_26_12 = pkgs.go_1_26.overrideAttrs (_: {
+    version = "1.26.12";
     src = pkgs.fetchurl {
-      url = "https://go.dev/dl/go1.26.11.src.tar.gz";
-      hash = "sha256-1EEBsP8n7SpMda1GwXucdDWSCeLrLKfJ32y0/baOGWk=";
+      url = "https://go.dev/dl/go1.26.12.src.tar.gz";
+      hash = "sha256-e6hJwtfQxIXHm+RGcKNpMQbmwWrbNz2NUPkvW9EAPAE=";
     };
   });
-  buildGoModuleGo1_26_11 = pkgs.buildGoModule.override { go = go_1_26_11; };
+  buildGoModuleGo1_26_12 = pkgs.buildGoModule.override { go = go_1_26_12; };
   upstreamTreehouse = inputs.treehouse.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  treehouse = buildGoModuleGo1_26_11 {
+  treehouse = buildGoModuleGo1_26_12 {
     inherit (upstreamTreehouse) pname version src vendorHash;
     # buildGoModule appends -buildid= itself and warns when it is passed in.
     ldflags = pkgs.lib.remove "-buildid=" upstreamTreehouse.ldflags;
@@ -50,7 +50,7 @@ let
     doCheck = false;
   };
   noMistakesVersion = "1.106.1";
-  noMistakes = buildGoModuleGo1_26_11 {
+  noMistakes = buildGoModuleGo1_26_12 {
     pname = "no-mistakes";
     version = noMistakesVersion;
     src = inputs.no-mistakes;
