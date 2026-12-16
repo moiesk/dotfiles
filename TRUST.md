@@ -100,6 +100,18 @@ group: it runs as the local user, reads and writes the working tree, executes
 commands, and holds Google account credentials in the macOS Keychain plus its
 own settings and state under `~/.gemini/antigravity-cli`.
 
+The mini host (`hosts/mini.nix`) also installs two Anthropic desktop apps from
+official homebrew-cask entries that download from `downloads.claude.ai`:
+[`claude`](https://github.com/Homebrew/homebrew-cask/blob/HEAD/Casks/c/claude.rb),
+the Claude desktop app, and
+[`claude-duet`](https://github.com/Homebrew/homebrew-cask/blob/HEAD/Casks/c/claude-duet.rb),
+Claude Duet. Both update themselves, so they roll like the harnesses above.
+Claude Duet can read folders it is given and, with its computer-use beta turned
+on, click and type in apps it is allowed. They run only in the mini's
+non-admin `agent` account, which limits that reach to what the account can do.
+The unrelated `duet` cask (Duet Display, which needs a kernel extension) is
+deliberately not used.
+
 The asymmetry is intentional, not an oversight. These are first-party /
 lab-grade vendors shipping frequent bug-fixes to daily-driver tools, so holding
 a new release through a cooldown would mostly *delay the fixes the cooldown exists

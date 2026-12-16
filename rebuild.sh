@@ -58,6 +58,10 @@ fi
 
 ln -sfn "$DOTFILES_DIR" "$HOME/.dotfiles"
 
+HOST="$("$DOTFILES_DIR/scripts/host.sh")"
+printf '==> host: %s\n' "$HOST"
+"$DOTFILES_DIR/scripts/check-dotfiles-dir.sh" "$HOST"
+
 if ! command -v darwin-rebuild >/dev/null 2>&1; then
   printf 'error: darwin-rebuild is missing; run ./bootstrap.sh first\n' >&2
   exit 1
@@ -73,13 +77,13 @@ else
 fi
 
 printf '==> building system closure (no activation)\n'
-if ! darwin-rebuild build --flake "$DOTFILES_DIR#mac"; then
+if ! darwin-rebuild build --flake "$DOTFILES_DIR#$HOST"; then
   printf 'error: the configuration failed to build; aborting before switch\n' >&2
   exit 1
 fi
 
 printf '==> applying nix-darwin configuration\n'
-sudo darwin-rebuild switch --flake "$DOTFILES_DIR#mac"
+sudo darwin-rebuild switch --flake "$DOTFILES_DIR#$HOST"
 
 "$DOTFILES_DIR/scripts/post-switch.sh"
 "$DOTFILES_DIR/scripts/nix-gc.sh"

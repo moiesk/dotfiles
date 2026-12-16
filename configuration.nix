@@ -1,4 +1,4 @@
-{ brew-src, user, ... }:
+{ brew-src, hostName, user, ... }:
 {
   imports = [ ./homebrew.nix ];
 
@@ -6,6 +6,10 @@
   nix.enable = false;
   nixpkgs.config.allowUnfree = true;
   nixpkgs.hostPlatform = "aarch64-darwin";
+
+  # rebuild.sh and the other scripts read this to pick the flake output for
+  # this machine (scripts/host.sh).
+  environment.etc."dotfiles-host".text = hostName;
 
   system.primaryUser = user;
   users.users.${user} = {
