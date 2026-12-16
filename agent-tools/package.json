@@ -5,7 +5,7 @@
     "chrome-devtools-axi": "0.1.46",
     "gh-axi": "0.1.53",
     "lavish-axi": "0.1.100",
-    "quota-axi": "0.1.71",
+    "quota-axi": "0.1.72",
     "tasks-axi": "0.2.6"
   },
   "engines": {
@@ -16,6 +16,7 @@
     "cross-spawn": "7.1.2",
     "@earendil-works/pi-coding-agent": {
       "undici": "8.12.3",
+      "semver": "7.8.6",
       "openai": {
         "undici": "6.29.1"
       },
