@@ -74,6 +74,8 @@ Remove the override when Pi adopts a fixed `minimatch` release.
 Pi 1.8.0 also pulls vulnerable `@stablelib/ed25519` 1.0.3 through
 `@anthropic-ai/sdk` → `standardwebhooks`. The override to 2.1.1 clears
 GHSA-x3ff-w252-2g7j; remove it when that dependency chain adopts a fixed release.
+Pi 1.10.0 pins vulnerable `semver` 7.8.5; the override to 7.8.6 clears
+GHSA-rfgr-cjwv-66j6 until Pi adopts the patched release.
 
 `grok-build` is xAI's terminal coding agent
 ([`x.ai/build`](https://x.ai/build)), distributed as an official
