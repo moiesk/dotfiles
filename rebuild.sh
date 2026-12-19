@@ -68,7 +68,9 @@ if ! command -v darwin-rebuild >/dev/null 2>&1; then
   exit 1
 fi
 
-"$DOTFILES_DIR/scripts/update-homebrew.sh"
+BREW_REV="$("$DOTFILES_DIR/scripts/update-homebrew.sh")"
+# Build and switch against the same latest brew-src without writing flake.lock.
+BREW_OVERRIDE=(--override-input brew-src "github:Homebrew/brew/$BREW_REV")
 
 if [[ "$REBUILD_YES" == "1" ]]; then
   printf '==> skipping Homebrew cleanup preview (opt-out set)\n'
@@ -78,13 +80,13 @@ else
 fi
 
 printf '==> building system closure (no activation)\n'
-if ! darwin-rebuild build --flake "$DOTFILES_DIR#$HOST"; then
+if ! darwin-rebuild build --flake "$DOTFILES_DIR#$HOST" "${BREW_OVERRIDE[@]}"; then
   printf 'error: the configuration failed to build; aborting before switch\n' >&2
   exit 1
 fi
 
 printf '==> applying nix-darwin configuration\n'
-sudo darwin-rebuild switch --flake "$DOTFILES_DIR#$HOST"
+sudo darwin-rebuild switch --flake "$DOTFILES_DIR#$HOST" "${BREW_OVERRIDE[@]}"
 
 "$DOTFILES_DIR/scripts/post-switch.sh"
 "$DOTFILES_DIR/scripts/nix-gc.sh"

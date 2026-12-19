@@ -60,13 +60,15 @@ skip the preview once the declared state is already correct; without an opt-out
 and without an interactive terminal the rebuild refuses to zap rather than doing
 it silently.
 
-Rebuilds first advance Homebrew's own source revision in `flake.lock`, then
-update package metadata and greedily upgrade declared casks except Rex.
-Updating the Homebrew interpreter first prevents new formula or cask DSL
-methods from breaking activation before an upgrade can run. The newly selected
-revision is still recorded in the lock file, so the applied system remains
-reproducible and the lock-file change should be committed with the next project
-change. This intentionally favors the latest available release, including for
+Rebuilds first resolve Homebrew's latest source revision and build and switch
+against it with `--override-input brew-src`, then update package metadata and
+greedily upgrade declared casks except Rex. Using the latest Homebrew
+interpreter prevents new formula or cask DSL methods from breaking activation
+before an upgrade can run. The override is not written to `flake.lock`, so
+rebuilds leave the checkout clean; the rebuild output prints the selected
+revision instead. The committed `brew-src` lock entry is only a stale fallback
+for evaluations without the override, such as `nix flake check`. This
+intentionally favors the latest available release, including for
 self-updating or unversioned apps such as agent harnesses. Rex updates itself
 through Sparkle.
 The final doctor check fails if any Homebrew formula or cask other than Rex is
@@ -238,7 +240,7 @@ own agent tools and runtimes.
 | `bootstrap.sh` | One-time fresh-machine setup |
 | `rebuild.sh` | Normal apply workflow |
 | `scripts/homebrew-preflight.sh` | Destructive cleanup preview for bootstrap and rebuild |
-| `scripts/update-homebrew.sh` | Replaces `brew update` for bootstrap and rebuild: advances the brew-src pin, then refreshes taps and formula/cask data |
+| `scripts/update-homebrew.sh` | Replaces `brew update` for bootstrap and rebuild: resolves the latest brew-src revision for `--override-input`, then refreshes taps and formula/cask data |
 | `scripts/post-switch.sh` | Pinned agents/tools plus mise runtime installation |
 | `scripts/nix-gc.sh` | Interval-gated Nix garbage collection after a successful switch |
 | `scripts/doctor.sh` | Read-only outcome checks, plus server checks on the mini |

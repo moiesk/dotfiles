@@ -254,9 +254,11 @@ inputs, all recorded in `flake.lock`: `nixpkgs` (`nixpkgs-26.05-darwin`),
 (`release-26.05`), and [`nix-homebrew`](https://github.com/zhaofengli/nix-homebrew)
 (plus Homebrew's `brew-src`). `brew-src` deliberately advances to the latest
 upstream revision at the start of every rebuild so Homebrew can parse the latest
-formula and cask DSL; the selected revision remains reproducible in
-`flake.lock`. These are the ecosystem's foundational infrastructure — high-trust,
-broadly reviewed, and outside the `kunchenguid` concentration that is this
+formula and cask DSL. Rebuilds select it with `--override-input` rather than
+writing `flake.lock`, so the applied revision is recorded only in the rebuild
+output; the committed `brew-src` lock entry is a stale fallback for evaluations
+without the override. These are the ecosystem's foundational infrastructure —
+high-trust, broadly reviewed, and outside the `kunchenguid` concentration that is this
 document's concern — but they are named here so those high-level build trust
 decisions are not implicit.
 

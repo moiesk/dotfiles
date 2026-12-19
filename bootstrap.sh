@@ -57,7 +57,7 @@ if [[ "$FLAKE_USER" != "$REAL_USER" ]]; then
 fi
 
 say "Step 4/7: update Homebrew and validate the flake"
-"$DOTFILES_DIR/scripts/update-homebrew.sh"
+BREW_REV="$("$DOTFILES_DIR/scripts/update-homebrew.sh")"
 "$NIX_BIN" flake check "$DOTFILES_DIR" --no-build
 "$DOTFILES_DIR/scripts/check-dotfiles-dir.sh" "$HOST"
 "$DOTFILES_DIR/scripts/check-headless-account.sh" "$HOST"
@@ -70,7 +70,8 @@ say "Step 6/7: apply the first nix-darwin build"
 # (the same reviewed source every later rebuild.sh uses) rather than fetching
 # an unpinned branch ref live as root.
 sudo "$NIX_BIN" run "$DOTFILES_DIR#darwinConfigurations.$HOST.config.system.build.darwin-rebuild" -- \
-  switch --flake "$DOTFILES_DIR#$HOST"
+  switch --flake "$DOTFILES_DIR#$HOST" \
+  --override-input brew-src "github:Homebrew/brew/$BREW_REV"
 
 say "Step 7/7: install user-scoped agent tools and verify"
 "$DOTFILES_DIR/scripts/post-switch.sh"
