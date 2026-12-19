@@ -216,6 +216,19 @@ in
     enable = true;
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
+    # /etc/zshrc puts Homebrew's site-functions on every account's fpath, and
+    # compaudit flags directories owned by another non-root user, so an account
+    # that does not own the Homebrew prefix would be prompted on every shell.
+    # It already runs binaries from that prefix, so trusting its completions
+    # adds nothing; the Homebrew owner keeps the normal audit.
+    completionInit = ''
+      autoload -U compinit
+      if [[ -e /opt/homebrew/share/zsh && ! -O /opt/homebrew/share/zsh ]]; then
+        compinit -u
+      else
+        compinit
+      fi
+    '';
     history = {
       path = "${config.home.homeDirectory}/.history";
       size = 10000;
@@ -240,8 +253,6 @@ in
       fi
 
       eval "$(starship init zsh)"
-
-      autoload -Uz compinit && compinit
 
       if command -v fzf >/dev/null 2>&1; then
         source <(fzf --zsh)
