@@ -33,7 +33,6 @@
         trusted = true;
       }
       "mole"
-      "rust"
       "can1357/tap/omp"
       "securitypedant/octomon/octomon"
     ];
