@@ -14,6 +14,10 @@
 
   # ADOPTERS: replace with your own public key(s). This one is already public
   # at https://github.com/moiesk.keys.
+  # Without HostName set, `hostname` prints a setup-time default.
+  networking.hostName = "mini";
+  networking.computerName = "mini";
+
   users.users.${user}.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHCUyQYjOrkZ7fhunYBie4Zr/8b09mI3mhO+VkgeOHlW"
   ];

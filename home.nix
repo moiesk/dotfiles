@@ -327,6 +327,18 @@ in
       fetch.prune = true;
       rebase.autosquash = true;
       diff.colorMoved = "zebra";
+      # HTTPS to GitHub authenticates with gh's token. This file is a read-only
+      # store link, so `gh auth setup-git` cannot write it. The leading "" drops
+      # inherited helpers (the system osxkeychain, locked over SSH) for these
+      # hosts only; other hosts and SSH remotes are unaffected. This mirrors
+      # programs.gh.gitCredentialHelper without letting programs.gh take over
+      # gh's own mutable config.yml.
+      credential = builtins.listToAttrs (map
+        (host: {
+          name = host;
+          value.helper = [ "" "${pkgs.gh}/bin/gh auth git-credential" ];
+        })
+        [ "https://github.com" "https://gist.github.com" ]);
       # ADOPTERS: change these to your own name and email before rebuilding, so
       # you do not author commits under the repo owner's identity. Unlike the
       # flake `user`, bootstrap.sh does not rewrite these automatically.
