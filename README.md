@@ -186,6 +186,28 @@ The mini needs, before that first run:
 3. This repository cloned at `/Users/Shared/dotfiles` by the admin. The agent
    account reads it but cannot change it. `rebuild.sh` refuses to run from any
    other path on the mini.
+4. oMLX installed once by hand. On its first install only, the
+   `jundot/omlx/omlx` formula (0.8.7) asks an interactive y/N question,
+   "install without custom kernels?". Bootstrap cannot answer it: the prompt
+   cancels after 30 seconds and the Homebrew step fails. This applies to the
+   first bootstrap on any new host, since every host declares oMLX. Answer it
+   ahead of time:
+
+   ```sh
+   echo y | brew install jundot/omlx/omlx
+   ```
+
+   To build oMLX with its custom kernels instead, install full Xcode, then run:
+
+   ```sh
+   sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+   xcodebuild -downloadComponent MetalToolchain
+   brew reinstall jundot/omlx/omlx --with-custom-kernel
+   ```
+
+   Xcode and the custom kernels stay out of the declared configuration on
+   purpose: Homebrew formulas install before App Store apps, so a declared
+   Xcode would not be there yet when the formula builds.
 
 `modules/headless.nix` turns on key-only SSH, never-sleep, restart after
 power loss, and wake for network access. Only the admin can sign in over SSH
