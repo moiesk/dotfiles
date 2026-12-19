@@ -32,7 +32,7 @@ cd dotfiles
 `bootstrap.sh`:
 
 1. Installs Determinate Nix if needed.
-2. Links the checkout to `~/.dotfiles`.
+2. Selects the host and links the checkout to `~/.dotfiles`.
 3. Checks the configured username and offers to update it.
 4. Evaluates the locked flake without applying it.
 5. Shows any Homebrew items that strict cleanup would remove.
@@ -51,11 +51,11 @@ Homebrew removes formulae, casks, and taps that are not declared in
 
 The first bootstrap is guarded: it prints the undeclared delta and requires the
 exact confirmation phrase `WIPE UNDECLARED`. Stop there and edit
-`homebrew.nix` if the preview contains anything you want to keep.
+`homebrew.nix` (or `hosts/<host>.nix`) if the preview contains anything you want to keep.
 
 `./rebuild.sh` runs the same preview before every switch and stops for the
 `WIPE UNDECLARED` confirmation when it finds undeclared items. Add new packages
-to `homebrew.nix` before rebuilding. Pass `--yes` (or set `REBUILD_YES=1`) to
+to `homebrew.nix` (or `hosts/<host>.nix`) before rebuilding. Pass `--yes` (or set `REBUILD_YES=1`) to
 skip the preview once the declared state is already correct; without an opt-out
 and without an interactive terminal the rebuild refuses to zap rather than doing
 it silently.
@@ -164,13 +164,44 @@ Interactive Zsh sessions use `~/.history`. Sessions started with a nonempty
 Rex worker launch does not set this marker before Zsh starts, so its typed
 launch commands still enter `~/.history`.
 
+## Hosts
+
+`flake.nix` defines one system per machine: `mac` (the laptop) and `mini`
+(an always-on agent server). Scripts read the host from `/etc/dotfiles-host`,
+which every switch writes. Before the first switch, `rebuild.sh` defaults to
+`mac`, but `bootstrap.sh` asks for the host, or stops when it has no terminal
+to ask on. Set `DOTFILES_HOST` to override, for example on the mini's first run:
+
+```sh
+DOTFILES_HOST=mini ./bootstrap.sh
+```
+
+The mini needs, before that first run:
+
+1. An admin account (`moiesk`) and a standard account (`agent`), both made in
+   System Settings, with a home folder for `agent` (sign in as it once).
+   nix-darwin does not create them; `bootstrap.sh` and `rebuild.sh` stop
+   before switching when `agent` or its home folder is missing.
+2. FileVault off, and Users & Groups > Automatically log in as `agent`.
+3. This repository cloned at `/Users/Shared/dotfiles` by the admin. The agent
+   account reads it but cannot change it. `rebuild.sh` refuses to run from any
+   other path on the mini.
+
+`modules/headless.nix` turns on key-only SSH, never-sleep, restart after
+power loss, and wake for network access. Only the admin can sign in over SSH
+(`AllowUsers`), so the `agent` account cannot grant itself an SSH login.
+Run `scripts/post-switch.sh` once from the `agent` account too, so it gets its
+own agent tools and runtimes.
+
 ## Repository map
 
 | Path | Purpose |
 | --- | --- |
 | `flake.nix` / `flake.lock` | Pinned nix-darwin, Home Manager, nix-homebrew, and nixpkgs inputs |
 | `configuration.nix` | Platform, user, and the three requested macOS behaviors |
-| `homebrew.nix` | Complete reviewed Homebrew inventory and strict convergence policy |
+| `homebrew.nix` | Homebrew packages every host gets, and the strict convergence policy |
+| `hosts/*.nix` | Per-machine settings and Homebrew packages (`mac`, `mini`) |
+| `modules/headless.nix` | Always-on server settings used by the mini |
 | `home.nix` | Shell, Git, environment variables, and out-of-store symlinks |
 | `AGENTS.md` / `CLAUDE.md` | Project-local instructions (`CLAUDE.md` imports `AGENTS.md`) |
 | `home/.*` | Portable app configurations copied from the working Mac |
@@ -180,7 +211,8 @@ launch commands still enter `~/.history`.
 | `scripts/update-homebrew.sh` | Replaces `brew update` for bootstrap and rebuild: advances the brew-src pin, then refreshes taps and formula/cask data |
 | `scripts/post-switch.sh` | Pinned agents/tools plus mise runtime installation |
 | `scripts/nix-gc.sh` | Interval-gated Nix garbage collection after a successful switch |
-| `scripts/doctor.sh` | Read-only outcome checks |
+| `scripts/doctor.sh` | Read-only outcome checks, plus server checks on the mini |
+| `scripts/host.sh` | Prints this machine's flake host |
 | `scripts/check-secrets.sh` | Repository credential guard |
 
 ## Agent instructions

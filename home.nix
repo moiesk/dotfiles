@@ -1,6 +1,6 @@
-{ config, inputs, pkgs, user, ... }:
+{ config, dotfilesDir, inputs, pkgs, user, ... }:
 let
-  dotfiles = "${config.home.homeDirectory}/.dotfiles";
+  dotfiles = dotfilesDir;
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/${path}";
   agentHelper = name: package: entrypoint: pkgs.writeShellScriptBin name ''
     exec ${pkgs.mise}/bin/mise exec -- node \

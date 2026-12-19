@@ -23,16 +23,17 @@ command -v jq >/dev/null 2>&1 || {
   exit 1
 }
 
+HOST="$("$DOTFILES_DIR/scripts/host.sh")"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-nix eval --json "$DOTFILES_DIR#darwinConfigurations.mac.config.homebrew.brews" \
+nix eval --json "$DOTFILES_DIR#darwinConfigurations.$HOST.config.homebrew.brews" \
   | jq -r '.[] | if type == "string" then . else .name end' \
   | sed -E 's#^.*/##' | sort -u > "$TMP_DIR/declared-formulae"
-nix eval --json "$DOTFILES_DIR#darwinConfigurations.mac.config.homebrew.casks" \
+nix eval --json "$DOTFILES_DIR#darwinConfigurations.$HOST.config.homebrew.casks" \
   | jq -r '.[] | if type == "string" then . else .name end' \
   | sed -E 's#^.*/##' | sort -u > "$TMP_DIR/declared-casks"
-nix eval --json "$DOTFILES_DIR#darwinConfigurations.mac.config.homebrew.taps" \
+nix eval --json "$DOTFILES_DIR#darwinConfigurations.$HOST.config.homebrew.taps" \
   | jq -r '.[] | if type == "string" then . else .name end' \
   | sort -u > "$TMP_DIR/declared-taps"
 
@@ -69,7 +70,7 @@ if [[ -s "$TMP_DIR/extra-taps" ]]; then
   sed 's/^/  - /' "$TMP_DIR/extra-taps"
 fi
 
-printf '\nAdd anything you want to keep to homebrew.nix before continuing.\n'
+printf '\nAdd anything you want to keep to homebrew.nix or hosts/%s.nix before continuing.\n' "$HOST"
 read -r -p 'Type WIPE UNDECLARED to allow strict cleanup: ' CONFIRM
 [[ "$CONFIRM" == "WIPE UNDECLARED" ]] || {
   printf '%s\n' "Stopped before changing Homebrew."

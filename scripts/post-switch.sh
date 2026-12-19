@@ -15,9 +15,12 @@ export PATH="$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:$HOME/.loca
 # ones. Upgrade declared packages here, excluding Rex. Transitive formulae
 # (e.g. sqlite and pkgconf under vips, fluid-synth under scummvm) can remain
 # outdated when their declared leaf is current, so upgrade those separately.
-if command -v brew >/dev/null 2>&1; then
+# Only the account that owns Homebrew (the admin) can upgrade it; other
+# accounts, such as the mini's agent account, skip this step.
+if command -v brew >/dev/null 2>&1 && [[ -O "$(brew --prefix)" ]]; then
+  HOST="$("$DOTFILES_DIR/scripts/host.sh")"
   say "upgrading declared Homebrew packages except Rex"
-  nix eval --raw "$DOTFILES_DIR#darwinConfigurations.mac.config.homebrew.brewfile" | \
+  nix eval --raw "$DOTFILES_DIR#darwinConfigurations.$HOST.config.homebrew.brewfile" | \
     HOMEBREW_BUNDLE_CASK_SKIP=rex-app HOMEBREW_NO_AUTO_UPDATE=1 \
     HOMEBREW_NO_ANALYTICS=1 HOMEBREW_NO_ENV_HINTS=1 brew bundle --file=- --upgrade
   say "upgrading Homebrew dependency closure to latest"
