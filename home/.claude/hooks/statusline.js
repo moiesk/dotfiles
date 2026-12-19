@@ -16,7 +16,6 @@ process.stdin.on('end', () => {
 
     const dir = data.workspace?.current_dir || data.cwd || process.cwd();
     const model = data.model?.display_name || 'Claude';
-    const modelId = data.model?.id || '';
     const costUsd = data.cost?.total_cost_usd;
 
     // --- current folder ---

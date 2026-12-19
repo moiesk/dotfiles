@@ -383,7 +383,9 @@ Tool-specific portable preferences remain separate from mutable harness state:
 - Claude: `home/.claude/settings.portable.json` tracks the status line, theme,
   TUI, plugins, and marketplaces. Home Manager overlays those
   keys onto the ordinary `~/.claude/settings.json`, preserving machine-local
-  model, effort, and other harness-written keys.
+  model, effort, and other harness-written keys. With current Claude Code
+  payloads, the status line shows context usage against the auto-compact point,
+  matching `/context`; its token window appears once usage reaches 10%.
 - Pi: `settings.json` and `models.json` are entirely machine-local because the
   current contents select a local provider, model catalog, and thinking level.
 - Grok Build: nothing is tracked. The harness keeps its own configuration,
