@@ -260,9 +260,11 @@ broadly reviewed, and outside the `kunchenguid` concentration that is this
 document's concern — but they are named here so those high-level build trust
 decisions are not implicit.
 
-[`home.nix`](home.nix) temporarily pins a security-patched Go toolchain source
-by hash for the treehouse and no-mistakes builds. Its local comment records
-when the override can be removed.
+[`home.nix`](home.nix) temporarily replaces two nixpkgs packages with newer
+upstream releases pinned by hash: a security-patched Go toolchain source for the
+treehouse and no-mistakes builds, and mise's official `jdx/mise` macOS release
+binary, whose rustls stack reaches TLS 1.3-only servers such as Sigstore's TUF
+CDN. Each local comment records when its override can be removed.
 
 ---
 
@@ -271,5 +273,5 @@ added, removed, or moved between capability tiers, update the matching table
 here in the same change. Version pins in the tables are illustrative of the
 pinning discipline — the authoritative pins live in [`flake.lock`](flake.lock),
 [`agent-tools/package.json`](agent-tools/package.json), and
-[`home.nix`](home.nix) for the temporary Go toolchain source pin.
+[`home.nix`](home.nix) for the temporary Go toolchain and mise pins.
 Neovim upstreams have no pin; see the [stance bullet](#nvim-stance).*

@@ -3,12 +3,12 @@ let
   dotfiles = dotfilesDir;
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/${path}";
   agentHelper = name: package: entrypoint: pkgs.writeShellScriptBin name ''
-    exec ${pkgs.mise}/bin/mise exec -- node \
+    exec ${mise}/bin/mise exec -- node \
       "$HOME/.local/share/agent-tools/node_modules/${package}/${entrypoint}" \
       "$@"
   '';
   piWrapper = pkgs.writeShellScriptBin "pi" ''
-    exec ${pkgs.mise}/bin/mise exec -- \
+    exec ${mise}/bin/mise exec -- \
       "$HOME/.local/share/agent-tools/node_modules/.bin/pi" \
       "$@"
   '';
@@ -38,6 +38,42 @@ let
     };
   });
   buildGoModuleGo1_26_12 = pkgs.buildGoModule.override { go = go_1_26_12; };
+  # mise before 2026.12.2 used Secure Transport on macOS, which stops at TLS 1.2,
+  # while Sigstore's TUF CDN now requires TLS 1.3, so every GitHub-attestation
+  # check failed (jdx/mise#16409, fixed by #16410). The followed channel ships
+  # 2026.5.12, and newer mise sources need a newer rustc than the channel has,
+  # so this installs upstream's release binary, which uses rustls, pinned by
+  # hash. It links only macOS system libraries. Return to pkgs.mise when the
+  # channel carries mise >= 2026.12.2.
+  mise = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
+    pname = "mise";
+    version = "2026.12.7";
+    src = pkgs.fetchurl {
+      url = "https://github.com/jdx/mise/releases/download/v${finalAttrs.version}/mise-v${finalAttrs.version}-macos-arm64.tar.gz";
+      hash = "sha256-fL0FWCgu8hRgFEteDxKksv3PK8hrlY3YH38qIebbaow=";
+    };
+    nativeBuildInputs = [ pkgs.installShellFiles ];
+    installPhase = ''
+      runHook preInstall
+      install -Dm755 bin/mise $out/bin/mise
+      installManPage man/man1/mise.1
+      installShellCompletion --cmd mise \
+        --bash <(HOME=$TMPDIR $out/bin/mise completion bash) \
+        --fish <(HOME=$TMPDIR $out/bin/mise completion fish) \
+        --zsh <(HOME=$TMPDIR $out/bin/mise completion zsh)
+      # Updates come from this pin, not `mise self-update`.
+      mkdir -p $out/lib/mise
+      touch $out/lib/mise/.disable-self-update
+      runHook postInstall
+    '';
+    meta = {
+      homepage = "https://mise.jdx.dev";
+      license = pkgs.lib.licenses.mit;
+      mainProgram = "mise";
+      platforms = [ "aarch64-darwin" ];
+      sourceProvenance = [ pkgs.lib.sourceTypes.binaryNativeCode ];
+    };
+  });
   upstreamTreehouse = inputs.treehouse.packages.${pkgs.stdenv.hostPlatform.system}.default;
   treehouse = buildGoModuleGo1_26_12 {
     inherit (upstreamTreehouse) pname version src vendorHash;
@@ -229,6 +265,7 @@ in
   # mise owns the pinned language runtimes and activates them in new shells.
   programs.mise = {
     enable = true;
+    package = mise;
     # Activated by programs.zsh.initContent, which picks shims for non-prompt shells.
     enableZshIntegration = false;
     globalConfig = {
