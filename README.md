@@ -99,6 +99,10 @@ Check the live result:
 ./scripts/doctor.sh
 ```
 
+Git uses `gh` credentials for HTTPS access to `github.com` and
+`gist.github.com`. Sign in with `gh auth login` before pushing over HTTPS;
+SSH remotes keep their usual authentication.
+
 ## Package ownership
 
 Portable command-line tools are normally declared in `home.packages` and pinned
@@ -175,6 +179,8 @@ to ask on. Set `DOTFILES_HOST` to override, for example on the mini's first run:
 ```sh
 DOTFILES_HOST=mini ./bootstrap.sh
 ```
+
+The mini declares both its system hostname and computer name as `mini`.
 
 The mini needs, before that first run:
 
