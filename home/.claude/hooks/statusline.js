@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Statusline: folder · git branch · model · context (tokens + %)
-// Context % is scaled so that 80% of the real window shows as 100%,
-// giving a heads-up to /compact before autocompaction kicks in.
+// Context shows tokens used out of the auto-compact window, matching
+// /context (100% == autocompaction), until the next compaction resets it.
 
 const fs = require('fs');
 const path = require('path');
@@ -33,52 +33,45 @@ process.stdin.on('end', () => {
       if (b) branch = b;
     } catch (e) {}
 
-    // --- context window size ---
-    // 1M models report "[1m]" in the id (or already exceed 200k tokens).
-    const isOneM = /\[?1m\]?/i.test(modelId) || data.exceeds_200k_tokens === true;
-    const limit = isOneM ? 1_000_000 : 200_000;
+    // --- context usage, measured the way /context measures it ---
+    // Claude Code's used_percentage is relative to the auto-compact window
+    // (e.g. 400k with autoCompactWindow "auto"), not the model's full
+    // window (context_window_size, e.g. 1M). 100% == compaction point.
+    const cw = data.context_window || {};
+    const cu = cw.current_usage;
+    let usedTokens = cu && typeof cu === 'object' ? sumInput(cu) : null;
+    let pct = typeof cw.used_percentage === 'number' ? cw.used_percentage : null;
+    let limit = null;
 
-    // --- used context tokens (from the latest usage in the transcript) ---
-    let usedTokens = null;
-    const tp = data.transcript_path;
-    if (tp && fs.existsSync(tp)) {
-      try {
-        const lines = fs.readFileSync(tp, 'utf8').trim().split('\n');
-        for (let i = lines.length - 1; i >= 0; i--) {
-          let o;
-          try { o = JSON.parse(lines[i]); } catch (e) { continue; }
-          const u = o?.message?.usage;
-          if (u) {
-            usedTokens =
-              (u.input_tokens || 0) +
-              (u.cache_creation_input_tokens || 0) +
-              (u.cache_read_input_tokens || 0);
-            break;
-          }
-        }
-      } catch (e) {}
+    if (pct != null && usedTokens != null && pct >= 10) {
+      // Work the window back out from the rounded percentage.
+      limit = deriveWindow(usedTokens, pct);
+    } else if (pct == null) {
+      // Older Claude Code: fall back to the full model window.
+      limit = Number(cw.context_window_size) || guessWindow(data.model);
+      if (usedTokens == null) usedTokens = usageFromTranscript(data.transcript_path);
+      if (usedTokens != null) pct = Math.round((usedTokens / limit) * 100);
     }
 
     // --- build context segment ---
     let ctx = '';
-    if (usedTokens != null) {
-      // Scale: 80% of the real window == 100% displayed.
-      const scaledPct = Math.min(100, Math.round((usedTokens / (limit * 0.8)) * 100));
-
-      const filled = Math.max(0, Math.min(10, Math.floor(scaledPct / 10)));
+    if (pct != null) {
+      pct = Math.max(0, Math.min(100, Math.round(pct)));
+      const filled = Math.floor(pct / 10);
       const bar = '█'.repeat(filled) + '░'.repeat(10 - filled);
 
-      const tokStr =
-        usedTokens >= 1000 ? (usedTokens / 1000).toFixed(1) + 'k' : String(usedTokens);
-
       let color;
-      if (scaledPct < 63) color = '\x1b[32m';          // green
-      else if (scaledPct < 81) color = '\x1b[33m';      // yellow
-      else if (scaledPct < 95) color = '\x1b[38;5;208m'; // orange
-      else color = '\x1b[5;31m';                         // blinking red
+      if (pct < 50) color = '\x1b[32m';                // green
+      else if (pct < 70) color = '\x1b[33m';           // yellow
+      else if (pct < 85) color = '\x1b[38;5;208m';     // orange
+      else color = '\x1b[5;31m';                        // blinking red
 
-      const skull = scaledPct >= 95 ? '💀 ' : '';
-      ctx = `${color}${skull}${bar} ${tokStr} ${scaledPct}%\x1b[0m`;
+      const skull = pct >= 85 ? '💀 ' : '';
+      let tok = '';
+      if (usedTokens != null) {
+        tok = fmtTokens(usedTokens) + (limit ? '/' + fmtTokens(limit) : '') + ' ';
+      }
+      ctx = `${color}${skull}${bar} ${tok}${pct}%\x1b[0m`;
     }
 
     // --- assemble ---
@@ -96,3 +89,52 @@ process.stdin.on('end', () => {
     // Silent fail keeps the prompt usable.
   }
 });
+
+function sumInput(u) {
+  return (
+    (u.input_tokens || 0) +
+    (u.cache_creation_input_tokens || 0) +
+    (u.cache_read_input_tokens || 0)
+  );
+}
+
+function fmtTokens(n) {
+  if (n >= 1_000_000) return +(n / 1_000_000).toFixed(2) + 'M';
+  if (n >= 1000) return +(n / 1000).toFixed(1) + 'k';
+  return String(n);
+}
+
+// used_percentage is rounded, so the window lies in a range; pick the
+// roundest number in it (100k, then 50k, 10k) so 400k reads as 400k.
+function deriveWindow(used, pct) {
+  const lo = (used * 100) / (pct + 0.5);
+  const hi = (used * 100) / (pct - 0.5);
+  for (const step of [100_000, 50_000, 10_000]) {
+    const c = Math.ceil(lo / step) * step;
+    if (c <= hi) return c;
+  }
+  return Math.round((used * 100) / pct / 1000) * 1000;
+}
+
+// Fallback when Claude Code does not report the window size.
+function guessWindow(model) {
+  const id = `${model?.id || ''} ${model?.display_name || ''}`;
+  return /\[1m\]|\b1m\b/i.test(id) ? 1_000_000 : 200_000;
+}
+
+// Fallback: latest usage in the transcript, but nothing from before the
+// most recent compaction (that context is gone).
+function usageFromTranscript(tp) {
+  if (!tp || !fs.existsSync(tp)) return null;
+  try {
+    const lines = fs.readFileSync(tp, 'utf8').trim().split('\n');
+    for (let i = lines.length - 1; i >= 0; i--) {
+      let o;
+      try { o = JSON.parse(lines[i]); } catch (e) { continue; }
+      if (o?.type === 'system' && o?.subtype === 'compact_boundary') return 0;
+      const u = o?.message?.usage;
+      if (u) return sumInput(u);
+    }
+  } catch (e) {}
+  return null;
+}
