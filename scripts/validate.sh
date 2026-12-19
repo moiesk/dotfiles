@@ -10,7 +10,7 @@ done
 
 for apply_script in bootstrap.sh rebuild.sh; do
   if ! rg -Fq '"$DOTFILES_DIR/scripts/update-homebrew.sh"' "$apply_script"; then
-    printf 'error: %s must refresh the locked Homebrew source before activation\n' \
+    printf 'error: %s must resolve the latest Homebrew source before activation\n' \
       "$apply_script" >&2
     exit 1
   fi
