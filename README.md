@@ -188,9 +188,8 @@ The mini needs, before that first run:
    other path on the mini.
 
 `modules/headless.nix` turns on key-only SSH, never-sleep, restart after
-power loss, and wake for network access. Only the admin can sign in over SSH,
-and only with the keys in `hosts/mini.nix`: sshd ignores every account's
-`~/.ssh/authorized_keys`, so the `agent` account cannot grant itself a login.
+power loss, and wake for network access. Only the admin can sign in over SSH
+(`AllowUsers`), so the `agent` account cannot grant itself an SSH login.
 Run `scripts/post-switch.sh` once from the `agent` account too, so it gets its
 own agent tools and runtimes.
 

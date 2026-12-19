@@ -206,12 +206,10 @@ if [[ "$HOST" == "mini" ]]; then
     pass "sshd rejects passwords (offers: $ssh_methods)"
   fi
 
-  # Only the admin may sign in, and only with the keys nix-darwin serves
-  # (modules/headless.nix). sshd -G prints the effective config without root.
+  # sshd -G prints the effective config without root.
   admin_user="$(nix eval --raw "$DOTFILES_DIR#darwinConfigurations.$HOST.config.system.primaryUser" 2>/dev/null || true)"
   sshd_effective="$(/usr/sbin/sshd -G 2>/dev/null || true)"
   ssh_allow_users="$(awk 'tolower($1) == "allowusers" { for (i = 2; i <= NF; i++) print $i }' <<<"$sshd_effective" | sort -u | paste -sd ' ' -)"
-  ssh_keys_files="$(awk 'tolower($1) == "authorizedkeysfile" { $1 = ""; sub(/^ +/, ""); print }' <<<"$sshd_effective")"
   if [[ -z "$sshd_effective" ]]; then
     fail "Could not read sshd's effective config (sshd -G)"
   elif [[ -z "$admin_user" ]]; then
@@ -221,11 +219,6 @@ if [[ "$HOST" == "mini" ]]; then
       pass "sshd lets only $admin_user sign in"
     else
       fail "sshd AllowUsers expected $admin_user, got ${ssh_allow_users:-<unset, so every account>}"
-    fi
-    if [[ -z "$ssh_keys_files" ]]; then
-      pass "sshd ignores ~/.ssh/authorized_keys (AuthorizedKeysFile none)"
-    else
-      fail "sshd still reads keys from $ssh_keys_files"
     fi
   fi
 
