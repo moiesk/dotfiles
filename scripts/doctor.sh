@@ -263,6 +263,8 @@ if [[ "$HOST" == "mini" ]]; then
         -o \( ! -type l \( -perm -g+w -o -perm -o+w \) \) \) -print -quit 2>/dev/null || true)"
       if [[ -z "$loose_entry" ]]; then
         loose_entry="$(find "$DOTFILES_DIR" -print0 | while IFS= read -r -d '' entry; do
+          # macOS ls -e exposes ACL entries; find does not print their rights.
+          # shellcheck disable=SC2012
           if ls -lde "$entry" 2>/dev/null | awk '
             /^[[:space:]]*[0-9]+:.* allow / {
               rights = substr($0, index($0, " allow ") + 7)

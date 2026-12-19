@@ -32,7 +32,7 @@ cd dotfiles
 `bootstrap.sh`:
 
 1. Installs Determinate Nix if needed.
-2. Links the checkout to `~/.dotfiles`.
+2. Selects the host and links the checkout to `~/.dotfiles`.
 3. Checks the configured username and offers to update it.
 4. Evaluates the locked flake without applying it.
 5. Shows any Homebrew items that strict cleanup would remove.
