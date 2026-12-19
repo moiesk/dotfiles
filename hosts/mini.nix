@@ -12,6 +12,10 @@
     autoLoginUser = agentUser;
   };
 
+  # Without HostName set, `hostname` prints a setup-time default.
+  networking.hostName = "mini";
+  networking.computerName = "mini";
+
   # ADOPTERS: replace with your own public key(s). This one is already public
   # at https://github.com/moiesk.keys.
   users.users.${user}.openssh.authorizedKeys.keys = [
