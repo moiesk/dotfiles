@@ -62,7 +62,8 @@
     greedyCasks = true;
 
     onActivation = {
-      # scripts/update-homebrew.sh refreshes brew-src, taps, and API data first;
+      # scripts/update-homebrew.sh selects the latest brew-src and refreshes taps
+      # and API data first;
       # `brew update` cannot work against nix-homebrew's store-backed brew.
       autoUpdate = false;
       upgrade = false;

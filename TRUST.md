@@ -28,8 +28,8 @@ Instead:
   to an exact release/commit in [`flake.lock`](flake.lock) or
   [`agent-tools/package.json`](agent-tools/package.json). Rolling exceptions are
   called out below. A new upstream release does nothing until the matching pin
-  is moved on purpose. See the first-party harness stance below for harness
-  exceptions.
+  is moved on purpose. See the first-party harness stance and the foundational
+  Nix inputs below for exceptions.
   <!-- markdownlint-disable-next-line MD033 -->
 - <a id="nvim-stance"></a>Neovim plugins are **disclosed but not pinned**.
   This bullet is the single authoritative statement of that stance; every other
@@ -252,13 +252,14 @@ inputs, all recorded in `flake.lock`: `nixpkgs` (`nixpkgs-26.05-darwin`),
 [`nix-darwin`](https://github.com/nix-darwin/nix-darwin) (`nix-darwin-26.05`),
 [`home-manager`](https://github.com/nix-community/home-manager)
 (`release-26.05`), and [`nix-homebrew`](https://github.com/zhaofengli/nix-homebrew)
-(plus Homebrew's `brew-src`). `brew-src` deliberately advances to the latest
-upstream revision at the start of every rebuild so Homebrew can parse the latest
-formula and cask DSL; the selected revision remains reproducible in
-`flake.lock`. These are the ecosystem's foundational infrastructure — high-trust,
-broadly reviewed, and outside the `kunchenguid` concentration that is this
-document's concern — but they are named here so those high-level build trust
-decisions are not implicit.
+(plus Homebrew's `brew-src`). Rebuilds override the locked `brew-src` with the
+latest Homebrew revision; the committed entry remains a fallback for evaluations
+without the override. See the
+[Homebrew apply behavior](README.md#homebrew-cleanup-warning).
+These are the ecosystem's foundational infrastructure —
+high-trust, broadly reviewed, and outside the `kunchenguid` concentration that
+is this document's concern — but they are named here so those high-level build
+trust decisions are not implicit.
 
 [`home.nix`](home.nix) temporarily replaces two nixpkgs packages with newer
 upstream releases pinned by hash: a security-patched Go toolchain source for the

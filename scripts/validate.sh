@@ -10,14 +10,29 @@ done
 
 for apply_script in bootstrap.sh rebuild.sh; do
   if ! rg -Fq '"$DOTFILES_DIR/scripts/update-homebrew.sh"' "$apply_script"; then
-    printf 'error: %s must refresh the locked Homebrew source before activation\n' \
+    printf 'error: %s must resolve the latest Homebrew source before activation\n' \
       "$apply_script" >&2
     exit 1
   fi
 done
 
-if ! rg -Fq 'nix flake update brew-src --flake "$DOTFILES_DIR"' scripts/update-homebrew.sh; then
-  printf '%s\n' 'error: the Homebrew updater must advance only the brew-src input' >&2
+if ! rg -Fq 'git ls-remote https://github.com/Homebrew/brew HEAD' scripts/update-homebrew.sh \
+  || rg -q 'nix flake (update|lock)' scripts/update-homebrew.sh; then
+  printf '%s\n' 'error: the Homebrew updater must resolve the latest brew revision without writing flake.lock' >&2
+  exit 1
+fi
+
+for apply_script in bootstrap.sh rebuild.sh; do
+  if ! rg -Fq 'BREW_REV="$("$DOTFILES_DIR/scripts/update-homebrew.sh")"' "$apply_script" \
+    || ! rg -Fq -- '--override-input brew-src "github:Homebrew/brew/$BREW_REV"' "$apply_script"; then
+    printf 'error: %s must switch with --override-input brew-src at the resolved revision\n' \
+      "$apply_script" >&2
+    exit 1
+  fi
+done
+
+if [[ "$(rg -c 'darwin-rebuild (build|switch) --flake' rebuild.sh)" != "$(rg -c 'darwin-rebuild (build|switch) --flake .*"\$\{BREW_OVERRIDE\[@\]\}"' rebuild.sh)" ]]; then
+  printf '%s\n' 'error: every darwin-rebuild build/switch in rebuild.sh must pass the brew-src override' >&2
   exit 1
 fi
 
