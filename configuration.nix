@@ -41,7 +41,7 @@
     inherit user;
   };
 
-  # Every account's ~/.zshrc (Home Manager, home.nix) runs compinit itself, with
+  # Home Manager users' ~/.zshrc (home.nix) runs compinit, with
   # the Homebrew-ownership check that decides between plain compinit and -u. A
   # second, global call here would run first, audit unconditionally, and prompt
   # accounts that do not own the Homebrew prefix. Completion stays enabled
