@@ -136,7 +136,9 @@ Homebrew provides the native `vips` library used by Rails applications with the
 
 After a rebuild, `scripts/post-switch.sh` restarts the no-mistakes daemon to
 refresh its PATH. If pipeline runs are active, the restart is skipped; run
-`no-mistakes daemon restart` when they finish.
+`no-mistakes daemon restart` when they finish. An account with no GUI login
+session (the mini's admin over SSH) skips the restart: on the mini the daemon
+runs as the `agent` account, whose own `post-switch.sh` run restarts it.
 
 After rebuilding, open a new shell and run:
 

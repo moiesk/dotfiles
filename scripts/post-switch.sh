@@ -98,7 +98,13 @@ fi
 # The no-mistakes daemon takes its PATH from a login-shell probe at startup, so
 # it only sees shell changes (such as mise's shims) after a restart. Without
 # --force, restart refuses while pipeline runs are active; never interrupt them.
-if command -v no-mistakes >/dev/null 2>&1; then
+# The daemon is a LaunchAgent in the account's GUI (Aqua) session. An account
+# without one, such as the mini's admin rebuilding over SSH while the agent
+# account holds the console, cannot host it (launchctl exits 125), so skip.
+if command -v no-mistakes >/dev/null 2>&1 &&
+  ! launchctl print "gui/$(id -u)" >/dev/null 2>&1; then
+  say "skipping the no-mistakes daemon restart: $USER has no GUI login session here"
+elif command -v no-mistakes >/dev/null 2>&1; then
   say "restarting the no-mistakes daemon"
   if ! restart_output="$(no-mistakes daemon restart 2>&1)"; then
     if [[ "$restart_output" == *"active pipeline runs are in progress"* ]]; then
