@@ -28,6 +28,10 @@
       "vips"
       # End of Runtime dependencies for mise' precompiled Ruby binaries
       "jundot/omlx/omlx"
+      # Build dependency: jundot/omlx/omlx, plus libimagequant and librsvg under
+      # vips, build from source with rust. Declared so zap does not list it as
+      # undeclared on hosts where it is installed only for those builds.
+      "rust"
     ];
 
     casks = [
