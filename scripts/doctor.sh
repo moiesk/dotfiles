@@ -261,8 +261,25 @@ if [[ "$HOST" == "mini" ]]; then
     else
       loose_entry="$(find "$DOTFILES_DIR" \( \( ! -user "$dotfiles_owner" ! -user root \) \
         -o \( ! -type l \( -perm -g+w -o -perm -o+w \) \) \) -print -quit 2>/dev/null || true)"
+      if [[ -z "$loose_entry" ]]; then
+        loose_entry="$(find "$DOTFILES_DIR" -print0 | while IFS= read -r -d '' entry; do
+          if ls -lde "$entry" 2>/dev/null | awk '
+            /^[[:space:]]*[0-9]+:.* allow / {
+              rights = substr($0, index($0, " allow ") + 7)
+              count = split(rights, parts, /[,[:space:]]+/)
+              for (i = 1; i <= count; i++)
+                if (parts[i] ~ /^(write|append|add_file|add_subdirectory|delete|delete_child|writeattr|writeextattr|writesecurity|chown)$/)
+                  found = 1
+            }
+            END { exit !found }
+          '; then
+            printf '%s\n' "$entry"
+            break
+          fi
+        done)"
+      fi
       if [[ -n "$loose_entry" ]]; then
-        fail "$DOTFILES_DIR has an entry $agent_user may change (owned by another account, or group- or world-writable): $loose_entry"
+        fail "$DOTFILES_DIR has an entry $agent_user may change (ownership, mode, or ACL): $loose_entry"
       else
         pass "$DOTFILES_DIR is not writable by $agent_user"
       fi
