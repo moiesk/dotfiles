@@ -51,10 +51,18 @@ in
 
     # sshd keeps the first value it reads, and macOS ships 100-macos.conf, so
     # this drop-in is named to load first.
+    #
+    # Only the admin may sign in, and only with the keys declared here, which
+    # nix-darwin serves through AuthorizedKeysCommand (101-authorized-keys.conf;
+    # the first assertion above guarantees there is one). AuthorizedKeysFile
+    # none stops sshd reading ~/.ssh/authorized_keys, so no account, the agent
+    # included, can grant itself a login by writing a key there.
     environment.etc."ssh/sshd_config.d/000-headless.conf".text = ''
       PasswordAuthentication no
       KbdInteractiveAuthentication no
       PermitRootLogin no
+      AllowUsers ${config.system.primaryUser}
+      AuthorizedKeysFile none
     '';
 
     system.defaults.loginwindow.autoLoginUser = cfg.autoLoginUser;
