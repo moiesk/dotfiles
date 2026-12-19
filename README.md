@@ -60,12 +60,13 @@ skip the preview once the declared state is already correct; without an opt-out
 and without an interactive terminal the rebuild refuses to zap rather than doing
 it silently.
 
-Rebuilds first resolve Homebrew's latest source revision and build and switch
-against it with `--override-input brew-src`, then update package metadata and
-greedily upgrade declared casks except Rex. Using the latest Homebrew
-interpreter prevents new formula or cask DSL methods from breaking activation
-before an upgrade can run. The override is not written to `flake.lock`, so
-rebuilds leave the checkout clean; the rebuild output prints the selected
+Rebuilds first resolve Homebrew's latest source revision and refresh package
+metadata, then build and switch against that revision with
+`--override-input brew-src` and greedily upgrade declared casks except Rex.
+Using the latest Homebrew interpreter prevents new formula or cask DSL methods
+from breaking activation before an upgrade can run. The override is not written
+to `flake.lock`, so rebuilds do not change the lock file; the rebuild output
+prints the selected
 revision instead. The committed `brew-src` lock entry is only a stale fallback
 for evaluations without the override, such as `nix flake check`. This
 intentionally favors the latest available release, including for
