@@ -52,7 +52,7 @@
     };
 
     quota-axi = {
-      url = "github:kunchenguid/quota-axi/quota-axi-v0.1.73";
+      url = "github:kunchenguid/quota-axi/quota-axi-v0.1.74";
       flake = false;
     };
 
