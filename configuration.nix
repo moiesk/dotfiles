@@ -41,6 +41,13 @@
     inherit user;
   };
 
+  # Every account's ~/.zshrc (Home Manager, home.nix) runs compinit itself, with
+  # the Homebrew-ownership check that decides between plain compinit and -u. A
+  # second, global call here would run first, audit unconditionally, and prompt
+  # accounts that do not own the Homebrew prefix. Completion stays enabled
+  # (nix-zsh-completions, share/zsh linking) and bashcompinit still runs.
+  programs.zsh.enableGlobalCompInit = false;
+
   # A native Homebrew prefix IS the brew repository, so its own
   # share/zsh/site-functions/_brew -> ../../../completions/zsh/_brew link ships
   # with the checkout. nix-homebrew instead keeps the source in the Nix store and
