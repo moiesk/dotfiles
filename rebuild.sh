@@ -61,6 +61,7 @@ ln -sfn "$DOTFILES_DIR" "$HOME/.dotfiles"
 HOST="$("$DOTFILES_DIR/scripts/host.sh")"
 printf '==> host: %s\n' "$HOST"
 "$DOTFILES_DIR/scripts/check-dotfiles-dir.sh" "$HOST"
+"$DOTFILES_DIR/scripts/check-headless-account.sh" "$HOST"
 
 if ! command -v darwin-rebuild >/dev/null 2>&1; then
   printf 'error: darwin-rebuild is missing; run ./bootstrap.sh first\n' >&2

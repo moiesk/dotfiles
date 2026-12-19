@@ -32,7 +32,7 @@ cd dotfiles
 `bootstrap.sh`:
 
 1. Installs Determinate Nix if needed.
-2. Links the checkout to `~/.dotfiles`.
+2. Selects the host and links the checkout to `~/.dotfiles`.
 3. Checks the configured username and offers to update it.
 4. Evaluates the locked flake without applying it.
 5. Shows any Homebrew items that strict cleanup would remove.
@@ -168,8 +168,9 @@ launch commands still enter `~/.history`.
 
 `flake.nix` defines one system per machine: `mac` (the laptop) and `mini`
 (an always-on agent server). Scripts read the host from `/etc/dotfiles-host`,
-which every switch writes; before the first switch they default to `mac`.
-Set `DOTFILES_HOST` to override, for example on the mini's first run:
+which every switch writes. Before the first switch, `rebuild.sh` defaults to
+`mac`, but `bootstrap.sh` asks for the host, or stops when it has no terminal
+to ask on. Set `DOTFILES_HOST` to override, for example on the mini's first run:
 
 ```sh
 DOTFILES_HOST=mini ./bootstrap.sh
@@ -178,15 +179,19 @@ DOTFILES_HOST=mini ./bootstrap.sh
 The mini needs, before that first run:
 
 1. An admin account (`moiesk`) and a standard account (`agent`), both made in
-   System Settings. nix-darwin does not create them.
+   System Settings, with a home folder for `agent` (sign in as it once).
+   nix-darwin does not create them; `bootstrap.sh` and `rebuild.sh` stop
+   before switching when `agent` or its home folder is missing.
 2. FileVault off, and Users & Groups > Automatically log in as `agent`.
 3. This repository cloned at `/Users/Shared/dotfiles` by the admin. The agent
    account reads it but cannot change it. `rebuild.sh` refuses to run from any
    other path on the mini.
 
 `modules/headless.nix` turns on key-only SSH, never-sleep, restart after
-power loss, and wake for network access. Run `scripts/post-switch.sh` once
-from the `agent` account too, so it gets its own agent tools and runtimes.
+power loss, and wake for network access. Only the admin can sign in over SSH
+(`AllowUsers`), so the `agent` account cannot grant itself an SSH login.
+Run `scripts/post-switch.sh` once from the `agent` account too, so it gets its
+own agent tools and runtimes.
 
 ## Repository map
 

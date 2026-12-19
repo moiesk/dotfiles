@@ -51,10 +51,13 @@ in
 
     # sshd keeps the first value it reads, and macOS ships 100-macos.conf, so
     # this drop-in is named to load first.
+    #
+    # Only the admin may sign in over SSH.
     environment.etc."ssh/sshd_config.d/000-headless.conf".text = ''
       PasswordAuthentication no
       KbdInteractiveAuthentication no
       PermitRootLogin no
+      AllowUsers ${config.system.primaryUser}
     '';
 
     system.defaults.loginwindow.autoLoginUser = cfg.autoLoginUser;

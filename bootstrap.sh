@@ -23,13 +23,26 @@ else
 fi
 NIX_BIN="$(command -v nix)"
 
-say "Step 2/7: link this checkout to ~/.dotfiles"
+say "Step 2/7: choose the host and link this checkout to ~/.dotfiles"
+# Never fall back to "mac" here. /etc/dotfiles-host does not exist until the
+# first switch, and check-dotfiles-dir.sh cannot catch a wrong default because
+# the mac host's checkout is ~/.dotfiles, which is linked to this checkout
+# below. So ask, or stop.
+HOST="$("$DOTFILES_DIR/scripts/host.sh" --no-default)"
+if [[ -z "$HOST" ]]; then
+  KNOWN_HOSTS="$("$NIX_BIN" eval --raw "$DOTFILES_DIR#darwinConfigurations" \
+    --apply 'hosts: builtins.concatStringsSep " " (builtins.attrNames hosts)')"
+  [[ -t 0 ]] || die "No host is set for this Mac. Rerun with DOTFILES_HOST set to one of: $KNOWN_HOSTS (for example DOTFILES_HOST=mini ./bootstrap.sh)."
+  read -r -p "Which host is this Mac? ($KNOWN_HOSTS) " DOTFILES_HOST
+  export DOTFILES_HOST
+  HOST="$("$DOTFILES_DIR/scripts/host.sh" --no-default)"
+  [[ " $KNOWN_HOSTS " == *" $HOST "* ]] || die "Unknown host '${HOST}'; pick one of: $KNOWN_HOSTS."
+fi
 if [[ -e "$HOME/.dotfiles" && ! -L "$HOME/.dotfiles" ]]; then
   die "$HOME/.dotfiles exists and is not a symlink; move it aside and rerun."
 fi
 ln -sfn "$DOTFILES_DIR" "$HOME/.dotfiles"
-HOST="$("$DOTFILES_DIR/scripts/host.sh")"
-say "Configuring host: $HOST (set DOTFILES_HOST to choose another)"
+say "Configuring host: $HOST"
 
 say "Step 3/7: personalize the configured username"
 REAL_USER="$(id -un)"
@@ -47,6 +60,7 @@ say "Step 4/7: update Homebrew and validate the flake"
 "$DOTFILES_DIR/scripts/update-homebrew.sh"
 "$NIX_BIN" flake check "$DOTFILES_DIR" --no-build
 "$DOTFILES_DIR/scripts/check-dotfiles-dir.sh" "$HOST"
+"$DOTFILES_DIR/scripts/check-headless-account.sh" "$HOST"
 
 say "Step 5/7: preview strict Homebrew cleanup"
 "$DOTFILES_DIR/scripts/homebrew-preflight.sh"

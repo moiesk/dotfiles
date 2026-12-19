@@ -206,6 +206,22 @@ if [[ "$HOST" == "mini" ]]; then
     pass "sshd rejects passwords (offers: $ssh_methods)"
   fi
 
+  # sshd -G prints the effective config without root.
+  admin_user="$(nix eval --raw "$DOTFILES_DIR#darwinConfigurations.$HOST.config.system.primaryUser" 2>/dev/null || true)"
+  sshd_effective="$(/usr/sbin/sshd -G 2>/dev/null || true)"
+  ssh_allow_users="$(awk 'tolower($1) == "allowusers" { for (i = 2; i <= NF; i++) print $i }' <<<"$sshd_effective" | sort -u | paste -sd ' ' -)"
+  if [[ -z "$sshd_effective" ]]; then
+    fail "Could not read sshd's effective config (sshd -G)"
+  elif [[ -z "$admin_user" ]]; then
+    fail "Could not read system.primaryUser from the flake"
+  else
+    if [[ "$ssh_allow_users" == "$admin_user" ]]; then
+      pass "sshd lets only $admin_user sign in"
+    else
+      fail "sshd AllowUsers expected $admin_user, got ${ssh_allow_users:-<unset, so every account>}"
+    fi
+  fi
+
   agent_user="$(nix eval --raw "$DOTFILES_DIR#darwinConfigurations.$HOST.config.headless.autoLoginUser" 2>/dev/null || true)"
   if [[ -z "$agent_user" ]]; then
     fail "Could not read headless.autoLoginUser from the flake"
@@ -234,14 +250,41 @@ if [[ "$HOST" == "mini" ]]; then
     fi
 
     # The admin applies this checkout as root, so the agent must not be able
-    # to change it.
+    # to change anything in it, at any depth: every entry belongs to the
+    # checkout's owner (or root), and none but symlinks is group- or
+    # world-writable.
     dotfiles_owner="$(stat -f %Su "$DOTFILES_DIR" 2>/dev/null || true)"
-    if [[ "$dotfiles_owner" == "$agent_user" ]]; then
+    if [[ -z "$dotfiles_owner" ]]; then
+      fail "Could not read the owner of $DOTFILES_DIR"
+    elif [[ "$dotfiles_owner" == "$agent_user" ]]; then
       fail "$DOTFILES_DIR is owned by $agent_user"
-    elif find "$DOTFILES_DIR" -maxdepth 1 \( -perm -g+w -o -perm -o+w \) -print -quit 2>/dev/null | rg -q .; then
-      fail "$DOTFILES_DIR has group- or world-writable entries"
     else
-      pass "$DOTFILES_DIR is not writable by $agent_user"
+      loose_entry="$(find "$DOTFILES_DIR" \( \( ! -user "$dotfiles_owner" ! -user root \) \
+        -o \( ! -type l \( -perm -g+w -o -perm -o+w \) \) \) -print -quit 2>/dev/null || true)"
+      if [[ -z "$loose_entry" ]]; then
+        loose_entry="$(find "$DOTFILES_DIR" -print0 | while IFS= read -r -d '' entry; do
+          # macOS ls -e exposes ACL entries; find does not print their rights.
+          # shellcheck disable=SC2012
+          if ls -lde "$entry" 2>/dev/null | awk '
+            /^[[:space:]]*[0-9]+:.* allow / {
+              rights = substr($0, index($0, " allow ") + 7)
+              count = split(rights, parts, /[,[:space:]]+/)
+              for (i = 1; i <= count; i++)
+                if (parts[i] ~ /^(write|append|add_file|add_subdirectory|delete|delete_child|writeattr|writeextattr|writesecurity|chown)$/)
+                  found = 1
+            }
+            END { exit !found }
+          '; then
+            printf '%s\n' "$entry"
+            break
+          fi
+        done)"
+      fi
+      if [[ -n "$loose_entry" ]]; then
+        fail "$DOTFILES_DIR has an entry $agent_user may change (ownership, mode, or ACL): $loose_entry"
+      else
+        pass "$DOTFILES_DIR is not writable by $agent_user"
+      fi
     fi
   fi
 
