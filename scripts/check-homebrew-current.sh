@@ -16,7 +16,11 @@ print_lines() {
   awk 'BEGIN { first = 1 } { if (!first) printf " "; printf "%s", $0; first = 0 } END { printf "\n" }' "$@"
 }
 
-if [[ "$status" -ne 0 ]]; then
+# brew outdated can print an Error line and still exit 0 with an empty list when
+# it cannot load its package data, as from the mini's agent account, which
+# cannot write the admin's Homebrew lock folder. An empty list is then no proof
+# that packages are current.
+if [[ "$status" -ne 0 ]] || grep -q '^Error:' "$stderr_file"; then
   printf 'Homebrew could not check for outdated packages'
   if [[ -s "$stdout_file" || -s "$stderr_file" ]]; then
     printf ': '
