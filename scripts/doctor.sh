@@ -224,7 +224,7 @@ if [[ "$HOST" == "mini" ]]; then
   fi
 
   # sshd -G prints the effective config without root.
-  admin_user="$(nix eval --raw "$DOTFILES_DIR#darwinConfigurations.$HOST.config.system.primaryUser" 2>/dev/null || true)"
+  admin_user="$(nix eval --raw "$FLAKE#darwinConfigurations.$HOST.config.system.primaryUser" 2>/dev/null || true)"
   sshd_effective="$(/usr/sbin/sshd -G 2>/dev/null || true)"
   ssh_allow_users="$(awk 'tolower($1) == "allowusers" { for (i = 2; i <= NF; i++) print $i }' <<<"$sshd_effective" | sort -u | paste -sd ' ' -)"
   if [[ -z "$sshd_effective" ]]; then
@@ -239,7 +239,7 @@ if [[ "$HOST" == "mini" ]]; then
     fi
   fi
 
-  agent_user="$(nix eval --raw "$DOTFILES_DIR#darwinConfigurations.$HOST.config.headless.autoLoginUser" 2>/dev/null || true)"
+  agent_user="$(nix eval --raw "$FLAKE#darwinConfigurations.$HOST.config.headless.autoLoginUser" 2>/dev/null || true)"
   if [[ -z "$agent_user" ]]; then
     fail "Could not read headless.autoLoginUser from the flake"
   else
