@@ -162,8 +162,7 @@ in
   #
   # They live here, not in nix-darwin's system.defaults, because nix-darwin
   # writes user defaults for system.primaryUser only; the mini's agent account,
-  # which holds that machine's screen session, would never get them. Nothing
-  # restarts the Dock, so a changed Dock setting shows at the next sign-in.
+  # which holds that machine's screen session, would never get them.
   targets.darwin.defaults = {
     "com.apple.dock".autohide = true;
     NSGlobalDomain.AppleInterfaceStyleSwitchesAutomatically = true;
@@ -173,6 +172,15 @@ in
       AppleWindowTabbingMode = "always";
     };
   };
+
+  # The Dock reads its settings only at launch. nix-darwin restarted the admin's
+  # Dock after every activation while it owned these settings; keep that for the
+  # admin. Other accounts, such as the agent account holding the mini's screen,
+  # pick up a Dock change at their next sign-in.
+  home.activation.restartDock = pkgs.lib.mkIf (user == osConfig.system.primaryUser)
+    (config.lib.dag.entryAfter [ "setDarwinDefaults" ] ''
+      run /usr/bin/killall -q Dock || true
+    '');
 
   home.packages = with pkgs; [
     android-tools
