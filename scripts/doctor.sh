@@ -23,7 +23,7 @@ if [[ "$FIRSTMATE" != true && "$FIRSTMATE" != false ]]; then
   fail "Could not read dotfiles.firstmate.enable from the flake"
 fi
 
-command_names=(nix brew git gh codex claude grok pi omlx ghostty nvim starship fzf mise uv bun vips gh-axi chrome-devtools-axi lavish-axi no-mistakes)
+command_names=(nix brew git gh codex claude grok pi omlx nvim starship fzf mise uv bun vips gh-axi chrome-devtools-axi lavish-axi no-mistakes)
 agent_helpers=(gh-axi chrome-devtools-axi lavish-axi)
 skill_names=(setup-matt-pocock-skills chrome-devtools-axi gh-axi lavish-axi)
 if [[ "$FIRSTMATE" == true ]]; then
@@ -42,6 +42,14 @@ for command_name in "${command_names[@]}"; do
     fail "$command_name is missing"
   fi
 done
+
+# The ghostty cask links no command into Homebrew's bin, so PATH finds it only
+# in shells whose PATH already has the app's folder; check the app's own copy.
+if [[ -x /Applications/Ghostty.app/Contents/MacOS/ghostty ]]; then
+  pass "ghostty is available"
+else
+  fail "ghostty is missing"
+fi
 
 for agent_helper in "${agent_helpers[@]}"; do
   if "$agent_helper" --help >/dev/null 2>&1; then
