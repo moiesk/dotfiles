@@ -20,10 +20,12 @@ helper_error() {
 make_fixture() {
   fixture="$tmp_dir/repo"
   rm -rf "$fixture"
-  mkdir -p "$fixture/agent-tools" "$fixture/scripts" "$fixture/security"
+  mkdir -p "$fixture/agent-tools" "$fixture/firstmate-tools" "$fixture/scripts" "$fixture/security"
   cp "$DOTFILES_DIR/flake.nix" "$DOTFILES_DIR/flake.lock" "$DOTFILES_DIR/TRUST.md" "$fixture/"
   cp "$DOTFILES_DIR/agent-tools/package.json" \
     "$DOTFILES_DIR/agent-tools/package-lock.json" "$fixture/agent-tools/"
+  cp "$DOTFILES_DIR/firstmate-tools/package.json" \
+    "$DOTFILES_DIR/firstmate-tools/package-lock.json" "$fixture/firstmate-tools/"
   cp "$DOTFILES_DIR/scripts/agent-tool-pins.tsv" \
     "$DOTFILES_DIR/scripts/check-agent-tool-pins.sh" \
     "$DOTFILES_DIR/scripts/check-firstmate-floor-exceptions.sh" \
@@ -156,6 +158,16 @@ bumped_version() {
   printf '%s.%s.%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "$((BASH_REMATCH[3] + 1))"
 }
 
+# Which manifest directory pins a tool; Firstmate's own tools have their own.
+npm_project_of() {
+  if jq -e --arg tool "$1" '.dependencies | has($tool)' \
+    "$DOTFILES_DIR/agent-tools/package.json" >/dev/null; then
+    printf 'agent-tools\n'
+  else
+    printf 'firstmate-tools\n'
+  fi
+}
+
 run_helper() {
   PATH="$mock_bin:$PATH" NIX_BIN=nix MISE_BIN=mise \
     NIX_LOG="$NIX_LOG" MISE_LOG="$MISE_LOG" DOTFILES_DIR="$fixture" \
@@ -190,11 +202,12 @@ while IFS=$'\t' read -r flake_input tool tag_prefix extra; do
   make_fixture
   : >"$NIX_LOG"
   : >"$MISE_LOG"
-  old="$(jq -er --arg tool "$tool" '.dependencies[$tool]' "$fixture/agent-tools/package.json")"
+  npm_project="$(npm_project_of "$tool")"
+  old="$(jq -er --arg tool "$tool" '.dependencies[$tool]' "$fixture/$npm_project/package.json")"
   new="$(bumped_version "$old")"
   run_helper "$tool" "$new" >/dev/null
 
-  [[ "$(jq -r --arg tool "$tool" '.dependencies[$tool]' "$fixture/agent-tools/package.json")" == "$new" ]] ||
+  [[ "$(jq -r --arg tool "$tool" '.dependencies[$tool]' "$fixture/$npm_project/package.json")" == "$new" ]] ||
     helper_error "$tool manifest was not updated"
   [[ "$(jq -r --arg tool "$flake_input" '.nodes[$tool].original.ref' "$fixture/flake.lock")" == "${tag_prefix}${new}" ]] ||
     helper_error "$tool lock ref was not updated"
@@ -216,7 +229,7 @@ while IFS=$'\t' read -r flake_input tool tag_prefix extra; do
 
   changed="$(git -C "$fixture" status --short | awk '{ print $2 }' | sort)"
   expected_changed="$({
-    printf '%s\n' TRUST.md agent-tools/package-lock.json agent-tools/package.json flake.lock flake.nix
+    printf '%s\n' TRUST.md "$npm_project/package-lock.json" "$npm_project/package.json" flake.lock flake.nix
     if jq -e --arg dependency "$tool" \
       'any(.exceptions[]; .dependency == $dependency)' \
       "$DOTFILES_DIR/security/firstmate-floor-exceptions.json" >/dev/null; then
@@ -349,7 +362,7 @@ awk -F '\t' -v tool="$floor_pin_key" \
   "$DOTFILES_DIR/scripts/agent-tool-pins.tsv" ||
   fixture_error "$floor_pin_key carries a Firstmate floor but is not a supported AXI pin"
 floor_old="$(jq -er --arg tool "$floor_pin_key" '.dependencies[$tool]' \
-  "$fixture/agent-tools/package.json")"
+  "$fixture/$(npm_project_of "$floor_pin_key")/package.json")"
 floor_new="$(bumped_version "$floor_old")"
 floor_commit="$(printf 'd%039d' 9)"
 FIXTURE_FLOOR="$floor_new"

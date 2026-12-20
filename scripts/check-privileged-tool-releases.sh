@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Report stable privileged-tool releases after the routine cooldown.
 # Tier B (treehouse, no-mistakes) is pinned in flake.lock; Tier A (gh-axi,
-# chrome-devtools-axi, quota-axi) is pinned in agent-tools/package.json. Both
+# chrome-devtools-axi, quota-axi) is pinned in agent-tools/package.json or
+# firstmate-tools/package.json. Both
 # tiers get the same hold: a release past cooldown fails until the pin moves.
 set -euo pipefail
 
@@ -146,9 +147,10 @@ check_npm_release() {
   local pinned metadata latest published published_epoch now age_seconds cooldown_seconds eligible
   local pinned_published
 
-  if ! pinned="$(jq -er --arg pkg "$package_name" \
-    '.dependencies[$pkg]' "$DOTFILES_DIR/agent-tools/package.json")"; then
-    printf 'error: could not read pinned version for %s from agent-tools/package.json\n' \
+  if ! pinned="$(jq -ser --arg pkg "$package_name" \
+    'map(.dependencies // {}) | add | .[$pkg] // empty' \
+    "$DOTFILES_DIR/agent-tools/package.json" "$DOTFILES_DIR/firstmate-tools/package.json")"; then
+    printf 'error: could not read pinned version for %s from the npm manifests\n' \
       "$package_name" >&2
     FAILURES=$((FAILURES + 1))
     return
@@ -266,7 +268,7 @@ check_npm_release() {
 check_release treehouse kunchenguid/treehouse
 check_release no-mistakes kunchenguid/no-mistakes
 
-# Tier A: npm-pinned privileged tools (agent-tools/package.json).
+# Tier A: npm-pinned privileged tools.
 check_npm_release gh-axi
 check_npm_release chrome-devtools-axi
 check_npm_release quota-axi

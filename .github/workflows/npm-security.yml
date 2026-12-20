@@ -6,6 +6,7 @@ on:
       - ".github/dependabot.yml"
       - ".github/workflows/npm-security.yml"
       - "agent-tools/**"
+      - "firstmate-tools/**"
       - "scripts/npm-audit.sh"
       - "security/npm-audit-exceptions.json"
   push:
@@ -15,6 +16,7 @@ on:
       - ".github/dependabot.yml"
       - ".github/workflows/npm-security.yml"
       - "agent-tools/**"
+      - "firstmate-tools/**"
       - "scripts/npm-audit.sh"
       - "security/npm-audit-exceptions.json"
   schedule:
@@ -32,6 +34,7 @@ jobs:
       matrix:
         project:
           - agent-tools
+          - firstmate-tools
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -52,6 +55,9 @@ jobs:
           cp package.json package-lock.json .npmrc "$AGENT_TOOLS_PREFIX/"
           (cd "$AGENT_TOOLS_PREFIX" && npm ci)
           npm install --prefix "$AGENT_TOOLS_PREFIX" @earendil-works/pi-coding-agent@latest
+      - name: Install locked Firstmate tools
+        if: matrix.project == 'firstmate-tools'
+        run: npm ci
       - run: |
           if [[ "${{ matrix.project }}" == "agent-tools" ]]; then
             audit_prefix="$AGENT_TOOLS_PREFIX"
@@ -89,5 +95,5 @@ jobs:
       - run: '"$AGENT_TOOLS_PREFIX/node_modules/.bin/gh-axi" --help'
       - run: '"$AGENT_TOOLS_PREFIX/node_modules/.bin/chrome-devtools-axi" --help'
       - run: '"$AGENT_TOOLS_PREFIX/node_modules/.bin/lavish-axi" --help'
-      - run: '"$AGENT_TOOLS_PREFIX/node_modules/.bin/quota-axi" --help'
-      - run: '"$AGENT_TOOLS_PREFIX/node_modules/.bin/tasks-axi" --help'
+      - run: npm ci && node_modules/.bin/quota-axi --help && node_modules/.bin/tasks-axi --help
+        working-directory: firstmate-tools

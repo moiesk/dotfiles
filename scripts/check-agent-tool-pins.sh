@@ -24,13 +24,27 @@ while IFS=$'\t' read -r flake_input npm_package tag_prefix extra; do
   inventory_packages="${inventory_packages}${inventory_packages:+$'\n'}${npm_package}"
   inventory_count=$((inventory_count + 1))
 
+  npm_project="" npm_project_count=0
+  for project in agent-tools firstmate-tools; do
+    if jq -e --arg package "$npm_package" '.dependencies | has($package)' \
+      "$DOTFILES_DIR/$project/package.json" >/dev/null; then
+      npm_project="$project"
+      npm_project_count=$((npm_project_count + 1))
+    fi
+  done
+  if [[ "$npm_project_count" != "1" ]]; then
+    printf 'error: exactly one of agent-tools and firstmate-tools must depend on %s\n' \
+      "$npm_package" >&2
+    exit 1
+  fi
+
   npm_values="$(jq -r --stream --arg package "$npm_package" \
     'select(length == 2 and .[0] == ["dependencies", $package]) | .[1]' \
-    "$DOTFILES_DIR/agent-tools/package.json")"
+    "$DOTFILES_DIR/$npm_project/package.json")"
   npm_count="$(printf '%s\n' "$npm_values" | awk 'NF { count++ } END { print count + 0 }')"
   if [[ "$npm_count" != "1" ]]; then
-    printf 'error: agent-tools/package.json must contain exactly one dependency record for %s\n' \
-      "$npm_package" >&2
+    printf 'error: %s/package.json must contain exactly one dependency record for %s\n' \
+      "$npm_project" "$npm_package" >&2
     exit 1
   fi
   npm_version="$npm_values"
@@ -42,22 +56,22 @@ while IFS=$'\t' read -r flake_input npm_package tag_prefix extra; do
 
   npm_lock_values="$(jq -r --stream --arg package "$npm_package" \
     'select(length == 2 and .[0] == ["packages", "", "dependencies", $package]) | .[1]' \
-    "$DOTFILES_DIR/agent-tools/package-lock.json")"
+    "$DOTFILES_DIR/$npm_project/package-lock.json")"
   npm_lock_count="$(printf '%s\n' "$npm_lock_values" | awk 'NF { count++ } END { print count + 0 }')"
   if [[ "$npm_lock_count" != "1" ]]; then
-    printf 'error: agent-tools/package-lock.json must contain exactly one root dependency record for %s\n' \
-      "$npm_package" >&2
+    printf 'error: %s/package-lock.json must contain exactly one root dependency record for %s\n' \
+      "$npm_project" "$npm_package" >&2
     exit 1
   fi
   npm_lock_version="$npm_lock_values"
 
   npm_installed_values="$(jq -r --stream --arg path "node_modules/$npm_package" \
     'select(length == 2 and .[0] == ["packages", $path, "version"]) | .[1]' \
-    "$DOTFILES_DIR/agent-tools/package-lock.json")"
+    "$DOTFILES_DIR/$npm_project/package-lock.json")"
   npm_installed_count="$(printf '%s\n' "$npm_installed_values" | awk 'NF { count++ } END { print count + 0 }')"
   if [[ "$npm_installed_count" != "1" ]]; then
-    printf 'error: agent-tools/package-lock.json must contain exactly one installed record for %s\n' \
-      "$npm_package" >&2
+    printf 'error: %s/package-lock.json must contain exactly one installed record for %s\n' \
+      "$npm_project" "$npm_package" >&2
     exit 1
   fi
   npm_installed_version="$npm_installed_values"
@@ -132,6 +146,6 @@ while IFS= read -r manifest_package; do
     exit 1
   fi
 done < <(jq -r '.dependencies | keys[] | select(endswith("-axi"))' \
-  "$DOTFILES_DIR/agent-tools/package.json")
+  "$DOTFILES_DIR/agent-tools/package.json" "$DOTFILES_DIR/firstmate-tools/package.json")
 
 printf '%s\n' 'agent tool pins are aligned'

@@ -12,6 +12,8 @@
     autoLoginUser = agentUser;
   };
 
+  dotfiles.firstmate.enable = true;
+
   # Without HostName set, `hostname` prints a setup-time default.
   networking.hostName = "mini";
   networking.computerName = "mini";

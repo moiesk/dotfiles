@@ -10,7 +10,8 @@ One repository manages:
   tools and portable settings
 - Ghostty, Herdr, zsh, Starship, fzf, mise, and Neovim/LazyVim
 - Portable CLI tools with Nix, plus native and tap-specific tools with Homebrew
-- Matt Pocock's agent skills plus Treehouse, Firstmate, no-mistakes, and Lavish
+- Matt Pocock's agent skills plus no-mistakes and Lavish
+- Firstmate, Treehouse, `quota-axi`, and `tasks-axi` on the mini only
 - Dock auto-hide, automatic light/dark appearance, and Finder tabs
 
 ## Fresh Mac
@@ -169,9 +170,9 @@ together; see `AGENTS.md` for the full bump procedure.
 ## Zsh history
 
 Interactive Zsh sessions use `~/.history`. Sessions started with a nonempty
-`FM_AGENT_SHELL` write to `~/.history-agents` instead. Firstmate's current
-Rex worker launch does not set this marker before Zsh starts, so its typed
-launch commands still enter `~/.history`.
+`FM_AGENT_SHELL` write to `~/.history-agents` instead. On the mini,
+Firstmate's current Rex worker launch does not set this marker before Zsh
+starts, so its typed launch commands still enter `~/.history`.
 
 ## Hosts
 
@@ -186,6 +187,12 @@ DOTFILES_HOST=mini ./bootstrap.sh
 ```
 
 The mini declares both its system hostname and computer name as `mini`.
+
+Only the mini runs Firstmate. `hosts/mini.nix` sets
+`dotfiles.firstmate.enable`, which installs Treehouse, `quota-axi`, `tasks-axi`,
+and their skills, has `scripts/post-switch.sh` clone Firstmate and install
+`firstmate-tools/`, and has `scripts/doctor.sh` check them. The switch is off
+everywhere else.
 
 The mini needs, before that first run:
 
@@ -223,8 +230,9 @@ The mini needs, before that first run:
 `modules/headless.nix` turns on key-only SSH, never-sleep, restart after
 power loss, and wake for network access. Only the admin can sign in over SSH
 (`AllowUsers`), so the `agent` account cannot grant itself an SSH login.
-Run `scripts/post-switch.sh` once from the `agent` account too, so it gets its
-own agent tools and runtimes.
+Run `scripts/post-switch.sh` from the `agent` account too, so it gets its own
+agent tools and runtimes. Run it again there after a rebuild that changes
+`agent-tools/` or `firstmate-tools/`.
 
 ## Repository map
 
@@ -236,6 +244,8 @@ own agent tools and runtimes.
 | `hosts/*.nix` | Per-machine settings and Homebrew packages (`mac`, `mini`) |
 | `modules/headless.nix` | Always-on server settings used by the mini |
 | `home.nix` | Shell, Git, environment variables, and out-of-store symlinks |
+| `modules/firstmate.nix` | The switch for Firstmate and the tools only it uses |
+| `agent-tools/`, `firstmate-tools/` | Locked npm tools for every host, and for Firstmate hosts only |
 | `AGENTS.md` / `CLAUDE.md` | Project-local instructions (`CLAUDE.md` imports `AGENTS.md`) |
 | `home/.*` | Portable app configurations copied from the working Mac |
 | `bootstrap.sh` | One-time fresh-machine setup |
@@ -258,14 +268,16 @@ If global instructions are added later, keep each source in its explicit path
 under `home/` (for example, `home/.codex/AGENTS.md`) and link that file from
 `home.nix`. Do not reuse the project instruction file as global configuration.
 
-`gh-axi`, `chrome-devtools-axi`, `lavish-axi`, `quota-axi`, and `tasks-axi`
-are exact-pinned in `agent-tools/package.json`, with their complete dependency
-tree and registry integrity hashes committed in `package-lock.json`.
-`scripts/post-switch.sh` installs that reviewed tree with `npm ci`, then installs
+`gh-axi`, `chrome-devtools-axi`, and `lavish-axi` are exact-pinned in
+`agent-tools/package.json`, and Firstmate's `quota-axi` and `tasks-axi` in
+`firstmate-tools/package.json`, each with its complete dependency tree and
+registry integrity hashes committed in the `package-lock.json` beside it.
+`scripts/post-switch.sh` installs those reviewed trees with `npm ci` (the second
+only on the mini), then installs
 Pi (`@earendil-works/pi-coding-agent`) at its latest release on top: Pi is a
 deliberately rolling first-party harness (no pin, no cooldown — see `TRUST.md`),
 so it is intentionally absent from `package.json`/`package-lock.json`. The
-npm-audit and registry-signature gates then cover the whole installed tree, Pi
+npm-audit and registry-signature gates then cover every installed tree, Pi
 included. A production vulnerability that cannot yet be cleared by the
 reviewed pins must have a documented, expiring entry in
 `security/npm-audit-exceptions.json`; the audit gate fails again when that
@@ -308,11 +320,12 @@ Matt Pocock skills are deliberately excluded. The `matt-pocock-skills` input is
 pinned to a tagged release in `flake.nix`; new skills in an included category are
 discovered automatically after bumping that tag in a reviewed `flake.nix` edit.
 The package skills use their npm package names: `chrome-devtools-axi`, `gh-axi`,
-`lavish-axi`, `quota-axi`, and `tasks-axi`. Pi's example-only dynamic-resources
-skill is deliberately excluded.
+`lavish-axi`, and, on the mini only, `quota-axi` and `tasks-axi`. Pi's
+example-only dynamic-resources skill is deliberately excluded.
 
 Firstmate is different: it is an agent distro whose clone contains mutable
-configuration and state. Bootstrap creates `~/firstmate` once, then leaves that
+configuration and state. Only the mini installs it. Bootstrap there creates
+`~/firstmate` once, then leaves that
 clone under Firstmate's own update workflow instead of replacing it on every
 rebuild. Per-project setup remains explicit: run `/setup-matt-pocock-skills` to
 configure Matt's workflow and `no-mistakes init` to add a validation gate.
@@ -335,14 +348,14 @@ The first command reports every declared floor and exits nonzero while any pin
 is unmet. The updater records the narrow exception and coordinates the reviewed
 Nix, npm, lockfile, and trust surfaces; its own validation owns the detailed
 record checks. Review and ship that dotfiles change first. The captain then
-checks out the reviewed branch and runs:
+checks out the reviewed branch on the mini and runs:
 
 ```sh
 ./rebuild.sh
 ```
 
-Only after that succeeds, update Firstmate separately (normally through its
-`/updatefirstmate` workflow). Its guarded mechanical command is:
+Only after that succeeds, update Firstmate separately on the mini (normally
+through its `/updatefirstmate` workflow). Its guarded mechanical command is:
 
 ```sh
 "$HOME/firstmate/bin/fm-update.sh"
@@ -371,7 +384,8 @@ The command deletes only records whose adopted release has completed the
 ordinary cooldown — those pins now stand on the normal policy and need no
 exception — and leaves the pins themselves untouched.
 
-`scripts/doctor.sh` verifies commands, skills, and the Firstmate clone. Its
+`scripts/doctor.sh` verifies commands, skills, and, on the mini, the Firstmate
+clone. Its
 Grok Bot tripwire fails if the monitored message, Mac Mail send, egress tunnel,
 WebAuthn proxy, or always-allowed local-tool settings turn on, or if the local
 computer-use or overlay gate turns on. The Mac Mail gate file is not checked: it

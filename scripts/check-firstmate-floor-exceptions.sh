@@ -76,12 +76,20 @@ floor_from_commit() {
   printf '%s\n' "$value"
 }
 
+# The pin in whichever npm manifest holds the dependency. Reads manifests from
+# stdin, because a tool's manifest differs between hosts' tool sets and across
+# history.
+npm_pin() {
+  jq -ser --arg dependency "$1" 'map(.dependencies // {}) | add | .[$dependency] // empty'
+}
+
 pinned_version() {
-  local pin_kind="$1" pin_key="$2" tag_prefix="$3" ref
+  local pin_kind="$1" pin_key="$2" tag_prefix="$3" ref manifest
   case "$pin_kind" in
     npm)
-      jq -er --arg dependency "$pin_key" '.dependencies[$dependency]' \
-        "$DOTFILES_DIR/agent-tools/package.json"
+      for manifest in "$DOTFILES_DIR"/{agent-tools,firstmate-tools}/package.json; do
+        [[ ! -f "$manifest" ]] || cat "$manifest"
+      done | npm_pin "$pin_key"
       ;;
     flake)
       ref="$(jq -er --arg input "$pin_key" '.nodes[$input].original.ref' \
@@ -94,11 +102,12 @@ pinned_version() {
 }
 
 version_at_revision() {
-  local revision="$1" pin_kind="$2" pin_key="$3" tag_prefix="$4" ref
+  local revision="$1" pin_kind="$2" pin_key="$3" tag_prefix="$4" ref manifest
   case "$pin_kind" in
     npm)
-      git -C "$DOTFILES_HISTORY_DIR" show "$revision:agent-tools/package.json" 2>/dev/null |
-        jq -er --arg dependency "$pin_key" '.dependencies[$dependency]'
+      for manifest in {agent-tools,firstmate-tools}/package.json; do
+        git -C "$DOTFILES_HISTORY_DIR" show "$revision:$manifest" 2>/dev/null || true
+      done | npm_pin "$pin_key"
       ;;
     flake)
       ref="$(git -C "$DOTFILES_HISTORY_DIR" show "$revision:flake.lock" 2>/dev/null |

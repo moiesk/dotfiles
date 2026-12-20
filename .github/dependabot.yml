@@ -1,7 +1,9 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: /agent-tools
+    directories:
+      - /agent-tools
+      - /firstmate-tools
     schedule:
       interval: daily
       time: "09:00"

@@ -19,7 +19,7 @@ fixture_error() {
 }
 
 live_pin="$(jq -er '.dependencies["quota-axi"]' \
-  "$DOTFILES_DIR/agent-tools/package.json")" ||
+  "$DOTFILES_DIR/firstmate-tools/package.json")" ||
   fixture_error 'the live quota-axi pin is missing'
 [[ "$live_pin" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] ||
   fixture_error "the live quota-axi pin is not plain semver: $live_pin"
@@ -40,7 +40,7 @@ fresh_at='2026-08-13T06:34:14Z'
 fresh_release_at="$fresh_at"
 old_at='2026-07-01T00:00:00Z'
 
-mkdir -p "$tmp_dir/repo/agent-tools" "$tmp_dir/bin"
+mkdir -p "$tmp_dir/repo/agent-tools" "$tmp_dir/repo/firstmate-tools" "$tmp_dir/bin"
 jq -n --arg pin "$previous" '{dependencies: {"quota-axi": $pin}}' \
   >"$tmp_dir/repo/agent-tools/package.json"
 awk -F '\t' '$1 ~ /^#/ || $1 == "quota-axi"' \
@@ -50,8 +50,11 @@ git -C "$tmp_dir/repo" config user.name 'Fixture Test'
 git -C "$tmp_dir/repo" config user.email 'fixture@example.invalid'
 git -C "$tmp_dir/repo" add agent-tools/package.json floors.tsv
 git -C "$tmp_dir/repo" commit -qm 'historical pin fixture'
+# quota-axi moved to the mini-only manifest, so the previous pin in history sits
+# in agent-tools while the adopted one is in firstmate-tools.
+jq -n '{dependencies: {}}' >"$tmp_dir/repo/agent-tools/package.json"
 jq -n --arg pin "$adopted" '{dependencies: {"quota-axi": $pin}}' \
-  >"$tmp_dir/repo/agent-tools/package.json"
+  >"$tmp_dir/repo/firstmate-tools/package.json"
 
 cat >"$tmp_dir/bin/gh-axi" <<'EOF'
 #!/usr/bin/env bash
@@ -162,24 +165,24 @@ done
 fixture_npm_shape=object
 
 write_exception quota-axi "$broader" "$adopted"
-jq --arg pin "$broader" '.dependencies["quota-axi"] = $pin' "$tmp_dir/repo/agent-tools/package.json" \
-  >"$tmp_dir/repo/agent-tools/package.json.next"
-mv "$tmp_dir/repo/agent-tools/package.json.next" "$tmp_dir/repo/agent-tools/package.json"
+jq --arg pin "$broader" '.dependencies["quota-axi"] = $pin' "$tmp_dir/repo/firstmate-tools/package.json" \
+  >"$tmp_dir/repo/firstmate-tools/package.json.next"
+mv "$tmp_dir/repo/firstmate-tools/package.json.next" "$tmp_dir/repo/firstmate-tools/package.json"
 expect_failure "is broader than the lowest released version $adopted"
 
 write_exception treehouse "$adopted" "$adopted"
 expect_failure 'does not name a supported Firstmate dependency floor'
 
 write_exception quota-axi "$previous" "$adopted"
-jq --arg pin "$previous" '.dependencies["quota-axi"] = $pin' "$tmp_dir/repo/agent-tools/package.json" \
-  >"$tmp_dir/repo/agent-tools/package.json.next"
-mv "$tmp_dir/repo/agent-tools/package.json.next" "$tmp_dir/repo/agent-tools/package.json"
+jq --arg pin "$previous" '.dependencies["quota-axi"] = $pin' "$tmp_dir/repo/firstmate-tools/package.json" \
+  >"$tmp_dir/repo/firstmate-tools/package.json.next"
+mv "$tmp_dir/repo/firstmate-tools/package.json.next" "$tmp_dir/repo/firstmate-tools/package.json"
 expect_failure "does not satisfy required version $adopted"
 
 write_exception quota-axi "$adopted" "$previous" "$commit" "$previous_previous"
-jq --arg pin "$adopted" '.dependencies["quota-axi"] = $pin' "$tmp_dir/repo/agent-tools/package.json" \
-  >"$tmp_dir/repo/agent-tools/package.json.next"
-mv "$tmp_dir/repo/agent-tools/package.json.next" "$tmp_dir/repo/agent-tools/package.json"
+jq --arg pin "$adopted" '.dependencies["quota-axi"] = $pin' "$tmp_dir/repo/firstmate-tools/package.json" \
+  >"$tmp_dir/repo/firstmate-tools/package.json.next"
+mv "$tmp_dir/repo/firstmate-tools/package.json.next" "$tmp_dir/repo/firstmate-tools/package.json"
 expect_failure "declares quota-axi floor $adopted, not recorded required version $previous"
 
 write_exception quota-axi "$adopted" "$adopted" 1111111111111111111111111111111111111111
@@ -227,7 +230,7 @@ run_checker >/dev/null 2>&1 || fail 'validation still failed after retiring expi
 fresh_at="$fresh_release_at"
 
 jq -n --arg pin "$previous" '{dependencies: {"quota-axi": $pin}}' \
-  >"$tmp_dir/repo/agent-tools/package.json"
+  >"$tmp_dir/repo/firstmate-tools/package.json"
 if DOTFILES_DIR="$tmp_dir/repo" \
   DOTFILES_HISTORY_DIR="$tmp_dir/repo" \
   FIRSTMATE_FLOOR_REGISTRY="$tmp_dir/repo/floors.tsv" \
@@ -328,14 +331,14 @@ topology_pin_at() {
 
 topology_commit_pin() {
   local repo="$1" pin="$2" message="$3"
-  topology_pin_at "$pin" >"$repo/agent-tools/package.json"
-  git -C "$repo" add agent-tools/package.json
+  topology_pin_at "$pin" >"$repo/firstmate-tools/package.json"
+  git -C "$repo" add firstmate-tools/package.json
   git -C "$repo" commit -qm "$message"
 }
 
 topology_init() {
   local repo="$1"
-  mkdir -p "$repo/agent-tools"
+  mkdir -p "$repo/firstmate-tools"
   awk -F '\t' '$1 ~ /^#/ || $1 == "quota-axi"' \
     "$DOTFILES_DIR/scripts/firstmate-tool-floors.tsv" >"$repo/floors.tsv"
   git -C "$repo" init -q -b main
