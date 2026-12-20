@@ -23,8 +23,10 @@ FIRSTMATE="$(nix eval --json "$FLAKE#darwinConfigurations.$HOST.config.dotfiles.
 # (e.g. sqlite and pkgconf under vips, fluid-synth under scummvm) can remain
 # outdated when their declared leaf is current, so upgrade those separately.
 # Only the account that owns Homebrew (the admin) can upgrade it; other
-# accounts, such as the mini's agent account, skip this step.
-if command -v brew >/dev/null 2>&1 && [[ -O "$(brew --prefix)" ]]; then
+# accounts, such as the mini's agent account, skip this step. Test the Cellar,
+# not the prefix: nix-homebrew creates the prefix as root and gives the Cellar
+# to the admin.
+if command -v brew >/dev/null 2>&1 && [[ -O "$(brew --prefix)/Cellar" ]]; then
   say "upgrading declared Homebrew packages except Rex"
   nix eval --raw "$DOTFILES_DIR#darwinConfigurations.$HOST.config.homebrew.brewfile" | \
     HOMEBREW_BUNDLE_CASK_SKIP=rex-app HOMEBREW_NO_AUTO_UPDATE=1 \
