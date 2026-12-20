@@ -11,6 +11,13 @@ refresh_gpg_keybox() {
 }
 export PATH="$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:$HOME/.local/bin:$HOME/.bun/bin:/opt/homebrew/bin:$PATH"
 
+HOST="$("$DOTFILES_DIR/scripts/host.sh")"
+FLAKE="$DOTFILES_DIR"
+# Nix's git fetcher refuses a checkout owned by another account, such as the
+# one the mini's agent account reads; path: reads it as plain files.
+[[ -O "$DOTFILES_DIR" ]] || FLAKE="path:$DOTFILES_DIR"
+FIRSTMATE="$(nix eval --json "$FLAKE#darwinConfigurations.$HOST.config.dotfiles.firstmate.enable")"
+
 # Activation installs missing declared packages without upgrading installed
 # ones. Upgrade declared packages here, excluding Rex. Transitive formulae
 # (e.g. sqlite and pkgconf under vips, fluid-synth under scummvm) can remain
@@ -18,7 +25,6 @@ export PATH="$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:$HOME/.loca
 # Only the account that owns Homebrew (the admin) can upgrade it; other
 # accounts, such as the mini's agent account, skip this step.
 if command -v brew >/dev/null 2>&1 && [[ -O "$(brew --prefix)" ]]; then
-  HOST="$("$DOTFILES_DIR/scripts/host.sh")"
   say "upgrading declared Homebrew packages except Rex"
   nix eval --raw "$DOTFILES_DIR#darwinConfigurations.$HOST.config.homebrew.brewfile" | \
     HOMEBREW_BUNDLE_CASK_SKIP=rex-app HOMEBREW_NO_AUTO_UPDATE=1 \
@@ -35,16 +41,26 @@ if ! mise install --jobs=1; then
   mise install --jobs=1
 fi
 
+# Installs the locked tree committed in $DOTFILES_DIR/$1 into ~/.local/share/$1.
+install_locked_tools() {
+  local prefix="$HOME/.local/share/$1"
+  mkdir -p "$prefix"
+  cp "$DOTFILES_DIR/$1/package.json" "$prefix/package.json"
+  cp "$DOTFILES_DIR/$1/package-lock.json" "$prefix/package-lock.json"
+  cp "$DOTFILES_DIR/$1/.npmrc" "$prefix/.npmrc"
+  # npm rejects `ci --prefix`: it resolves the lockfile from the current directory
+  # and then refuses to install into a different tree, so the isolated install has
+  # to run from inside the prefix itself (same rule as .github/workflows/npm-security.yml).
+  (cd "$prefix" && mise exec -- npm ci)
+}
+audit_tools() {
+  "$DOTFILES_DIR/scripts/npm-audit.sh" "$HOME/.local/share/$1"
+  mise exec -- npm audit signatures --prefix "$HOME/.local/share/$1"
+}
+
 say "installing locked npm agent tools"
 AGENT_TOOLS_PREFIX="$HOME/.local/share/agent-tools"
-mkdir -p "$AGENT_TOOLS_PREFIX"
-cp "$DOTFILES_DIR/agent-tools/package.json" "$AGENT_TOOLS_PREFIX/package.json"
-cp "$DOTFILES_DIR/agent-tools/package-lock.json" "$AGENT_TOOLS_PREFIX/package-lock.json"
-cp "$DOTFILES_DIR/agent-tools/.npmrc" "$AGENT_TOOLS_PREFIX/.npmrc"
-# npm rejects `ci --prefix`: it resolves the lockfile from the current directory
-# and then refuses to install into a different tree, so the isolated install has
-# to run from inside the prefix itself (same rule as .github/workflows/npm-security.yml).
-(cd "$AGENT_TOOLS_PREFIX" && mise exec -- npm ci)
+install_locked_tools agent-tools
 
 # Pi is a first-party harness (decisions #34/#36): it deliberately rolls to the
 # latest published release on every rebuild, like the claude-code/codex casks —
@@ -54,8 +70,13 @@ cp "$DOTFILES_DIR/agent-tools/.npmrc" "$AGENT_TOOLS_PREFIX/.npmrc"
 mise exec -- npm install --prefix "$AGENT_TOOLS_PREFIX" \
   @earendil-works/pi-coding-agent@latest
 
-"$DOTFILES_DIR/scripts/npm-audit.sh" "$AGENT_TOOLS_PREFIX"
-mise exec -- npm audit signatures --prefix "$AGENT_TOOLS_PREFIX"
+audit_tools agent-tools
+
+if [[ "$FIRSTMATE" == true ]]; then
+  say "installing locked npm Firstmate tools"
+  install_locked_tools firstmate-tools
+  audit_tools firstmate-tools
+fi
 
 # Pi used to be installed separately by Bun. Remove the stale copy after the
 # locked npm installation succeeds so it cannot shadow the Nix-managed wrapper.
@@ -76,15 +97,17 @@ for legacy_link in \
   fi
 done
 
-say "installing Firstmate agent distro"
-FIRSTMATE_DIR="$HOME/firstmate"
-if [[ ! -e "$FIRSTMATE_DIR" ]]; then
-  (cd "$HOME" && gh-axi repo clone kunchenguid/firstmate)
-elif [[ -d "$FIRSTMATE_DIR/.git" ]] &&
-  git -C "$FIRSTMATE_DIR" remote get-url origin 2>/dev/null | rg -q '(^|[:/])kunchenguid/firstmate(?:\.git)?$'; then
-  say "Firstmate already exists; leaving its mutable clone unchanged"
-else
-  printf '%s\n' "warning: $FIRSTMATE_DIR exists but is not the expected Firstmate clone; leaving it unchanged" >&2
+if [[ "$FIRSTMATE" == true ]]; then
+  say "installing Firstmate agent distro"
+  FIRSTMATE_DIR="$HOME/firstmate"
+  if [[ ! -e "$FIRSTMATE_DIR" ]]; then
+    (cd "$HOME" && gh-axi repo clone kunchenguid/firstmate)
+  elif [[ -d "$FIRSTMATE_DIR/.git" ]] &&
+    git -C "$FIRSTMATE_DIR" remote get-url origin 2>/dev/null | rg -q '(^|[:/])kunchenguid/firstmate(?:\.git)?$'; then
+    say "Firstmate already exists; leaving its mutable clone unchanged"
+  else
+    printf '%s\n' "warning: $FIRSTMATE_DIR exists but is not the expected Firstmate clone; leaving it unchanged" >&2
+  fi
 fi
 
 say "installing uv tools"

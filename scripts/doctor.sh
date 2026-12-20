@@ -15,7 +15,22 @@ else
   fail "Could not determine the dotfiles host"
 fi
 
-command_names=(nix brew git gh codex claude grok pi omlx ghostty nvim starship fzf mise uv bun vips gh-axi chrome-devtools-axi lavish-axi quota-axi tasks-axi treehouse no-mistakes)
+FLAKE="$DOTFILES_DIR"
+# As in post-switch.sh: Nix refuses another account's Git checkout without path:.
+[[ -O "$DOTFILES_DIR" ]] || FLAKE="path:$DOTFILES_DIR"
+FIRSTMATE="$(nix eval --json "$FLAKE#darwinConfigurations.$HOST.config.dotfiles.firstmate.enable" 2>/dev/null || true)"
+if [[ "$FIRSTMATE" != true && "$FIRSTMATE" != false ]]; then
+  fail "Could not read dotfiles.firstmate.enable from the flake"
+fi
+
+command_names=(nix brew git gh codex claude grok pi omlx ghostty nvim starship fzf mise uv bun vips gh-axi chrome-devtools-axi lavish-axi no-mistakes)
+agent_helpers=(gh-axi chrome-devtools-axi lavish-axi)
+skill_names=(setup-matt-pocock-skills chrome-devtools-axi gh-axi lavish-axi)
+if [[ "$FIRSTMATE" == true ]]; then
+  command_names+=(quota-axi tasks-axi treehouse)
+  agent_helpers+=(quota-axi tasks-axi)
+  skill_names+=(quota-axi tasks-axi)
+fi
 # Commands from the laptop-only Homebrew list in hosts/mac.nix.
 if [[ "$HOST" == "mac" ]]; then
   command_names+=(agy omp octomon herdr)
@@ -28,7 +43,7 @@ for command_name in "${command_names[@]}"; do
   fi
 done
 
-for agent_helper in gh-axi chrome-devtools-axi lavish-axi quota-axi tasks-axi; do
+for agent_helper in "${agent_helpers[@]}"; do
   if "$agent_helper" --help >/dev/null 2>&1; then
     pass "$agent_helper runs successfully"
   else
@@ -36,11 +51,13 @@ for agent_helper in gh-axi chrome-devtools-axi lavish-axi quota-axi tasks-axi; d
   fi
 done
 
-if [[ -d "$HOME/firstmate/.git" ]] &&
-  git -C "$HOME/firstmate" remote get-url origin 2>/dev/null | rg -q '(^|[:/])kunchenguid/firstmate(?:\.git)?$'; then
-  pass "Firstmate agent distro is installed"
-else
-  fail "Firstmate agent distro is missing or has an unexpected origin"
+if [[ "$FIRSTMATE" == true ]]; then
+  if [[ -d "$HOME/firstmate/.git" ]] &&
+    git -C "$HOME/firstmate" remote get-url origin 2>/dev/null | rg -q '(^|[:/])kunchenguid/firstmate(?:\.git)?$'; then
+    pass "Firstmate agent distro is installed"
+  else
+    fail "Firstmate agent distro is missing or has an unexpected origin"
+  fi
 fi
 
 # Grok Bot keeps agent-writable settings outside this repository. Trip these
@@ -75,7 +92,7 @@ for grokbot_gate in local-computer-use-gate.json local-computer-use-overlay-gate
   fi
 done
 
-for skill_name in setup-matt-pocock-skills chrome-devtools-axi gh-axi lavish-axi quota-axi tasks-axi; do
+for skill_name in "${skill_names[@]}"; do
   skill_path="$HOME/.agents/skills/$skill_name/SKILL.md"
   if [[ -r "$skill_path" ]]; then
     pass "$skill_name skill is available"

@@ -26,12 +26,15 @@ checker_error() {
 
 copy_pin_files() {
   rm -rf "$tmp_dir/repo"
-  mkdir -p "$tmp_dir/repo/agent-tools" "$tmp_dir/repo/scripts"
+  mkdir -p "$tmp_dir/repo/agent-tools" "$tmp_dir/repo/firstmate-tools" "$tmp_dir/repo/scripts"
   cp "$DOTFILES_DIR/flake.nix" "$DOTFILES_DIR/flake.lock" \
     "$DOTFILES_DIR/TRUST.md" "$tmp_dir/repo/"
   cp "$DOTFILES_DIR/agent-tools/package.json" \
     "$DOTFILES_DIR/agent-tools/package-lock.json" \
     "$tmp_dir/repo/agent-tools/"
+  cp "$DOTFILES_DIR/firstmate-tools/package.json" \
+    "$DOTFILES_DIR/firstmate-tools/package-lock.json" \
+    "$tmp_dir/repo/firstmate-tools/"
   cp "$DOTFILES_DIR/scripts/agent-tool-pins.tsv" "$tmp_dir/repo/scripts/"
 }
 
@@ -71,8 +74,12 @@ while IFS=$'\t' read -r flake_input tool tag_prefix extra; do
   [[ -n "$tool" && -n "$tag_prefix" && -z "${extra:-}" ]] ||
     fixture_error "invalid inventory record for $flake_input"
   tested_tools=$((tested_tools + 1))
+  # Tools only Firstmate uses are pinned in their own mini-only manifest.
+  npm_project=agent-tools
+  jq -e --arg tool "$tool" '.dependencies | has($tool)' \
+    "$DOTFILES_DIR/$npm_project/package.json" >/dev/null || npm_project=firstmate-tools
   pinned="$(jq -er --arg tool "$tool" '.dependencies[$tool]' \
-    "$DOTFILES_DIR/agent-tools/package.json")"
+    "$DOTFILES_DIR/$npm_project/package.json")"
   [[ "$pinned" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] ||
     fixture_error "$tool pin ($pinned) is not a plain major.minor.patch version"
   bumped="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
@@ -81,9 +88,9 @@ while IFS=$'\t' read -r flake_input tool tag_prefix extra; do
 
   # A coordinated npm-surface move must still fail until the flake surface moves.
   copy_pin_files
-  replace_json "$tmp_dir/repo/agent-tools/package.json" \
+  replace_json "$tmp_dir/repo/$npm_project/package.json" \
     '.dependencies[$tool] = $bumped' --arg tool "$tool" --arg bumped "$bumped"
-  replace_json "$tmp_dir/repo/agent-tools/package-lock.json" \
+  replace_json "$tmp_dir/repo/$npm_project/package-lock.json" \
     '.packages[""].dependencies[$tool] = $bumped | .packages[$path].version = $bumped' \
     --arg tool "$tool" --arg path "node_modules/$tool" --arg bumped "$bumped"
   expect_failure "error: $tool flake.nix ref $pinned_ref does not match npm version $bumped"
@@ -97,13 +104,13 @@ while IFS=$'\t' read -r flake_input tool tag_prefix extra; do
 
   # One-sided lockfile edits get lock-specific diagnostics.
   copy_pin_files
-  replace_json "$tmp_dir/repo/agent-tools/package-lock.json" \
+  replace_json "$tmp_dir/repo/$npm_project/package-lock.json" \
     '.packages[""].dependencies[$tool] = $bumped' \
     --arg tool "$tool" --arg bumped "$bumped"
   expect_failure "error: $tool npm manifest version $pinned does not match package-lock root version $bumped"
 
   copy_pin_files
-  replace_json "$tmp_dir/repo/agent-tools/package-lock.json" \
+  replace_json "$tmp_dir/repo/$npm_project/package-lock.json" \
     '.packages[$path].version = $bumped' \
     --arg path "node_modules/$tool" --arg bumped "$bumped"
   expect_failure "error: $tool npm manifest version $pinned does not match package-lock installed version $bumped"
@@ -129,5 +136,13 @@ replace_json "$tmp_dir/repo/agent-tools/package-lock.json" \
   '.packages[""].dependencies["unlisted-axi"] = "1.2.3"
   | .packages["node_modules/unlisted-axi"] = {"version": "1.2.3"}'
 expect_failure 'error: npm-backed AXI dependency unlisted-axi is missing from scripts/agent-tool-pins.tsv'
+
+# A tool left in both manifests would still be installed on the laptop, which
+# the owner asked to stop.
+copy_pin_files
+duplicated="$(jq -r '.dependencies | keys[0]' "$DOTFILES_DIR/firstmate-tools/package.json")"
+replace_json "$tmp_dir/repo/agent-tools/package.json" \
+  '.dependencies[$tool] = "1.2.3"' --arg tool "$duplicated"
+expect_failure "error: exactly one of agent-tools and firstmate-tools must depend on $duplicated"
 
 printf '%s\n' 'agent tool pin checks passed'

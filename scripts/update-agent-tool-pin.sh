@@ -22,7 +22,8 @@ usage() {
 Usage: scripts/update-agent-tool-pin.sh [--firstmate-commit <sha>] <tool> <version>
 
 Coordinate one supported npm-backed AXI tool across flake.nix, flake.lock,
-agent-tools/package.json, agent-tools/package-lock.json, and TRUST.md.
+the tool's npm manifest and lockfile (agent-tools/ or firstmate-tools/), and
+TRUST.md.
 
 VERSION must be a plain exact major.minor.patch semver. Without
 --firstmate-commit, this helper does not assess ordinary release eligibility or
@@ -48,7 +49,7 @@ cleanup() {
   trap - EXIT INT TERM HUP
 
   if [[ "$installing" == "1" && -n "$backup_dir" && -d "$backup_dir" ]]; then
-    for relative in flake.nix flake.lock agent-tools/package.json agent-tools/package-lock.json TRUST.md security/firstmate-floor-exceptions.json; do
+    for relative in flake.nix flake.lock {agent-tools,firstmate-tools}/{package.json,package-lock.json} TRUST.md security/firstmate-floor-exceptions.json; do
       if [[ -f "$backup_dir/$relative" ]]; then
         rollback="$DOTFILES_DIR/$(dirname "$relative")/.update-agent-tool-pin.rollback.$$"
         cp -p "$backup_dir/$relative" "$rollback" || true
@@ -172,6 +173,8 @@ mutation_files='flake.nix
 flake.lock
 agent-tools/package.json
 agent-tools/package-lock.json
+firstmate-tools/package.json
+firstmate-tools/package-lock.json
 TRUST.md
 security/firstmate-floor-exceptions.json'
 while IFS= read -r relative; do
@@ -187,9 +190,13 @@ done <<<"$mutation_files"
 
 # Refuse malformed, missing, duplicate, or already-drifted records before staging.
 DOTFILES_DIR="$DOTFILES_DIR" "$DOTFILES_DIR/scripts/check-agent-tool-pins.sh" >/dev/null
+# The checker above proved exactly one manifest holds the package.
+npm_project=agent-tools
+jq -e --arg tool "$npm_package" '.dependencies | has($tool)' \
+  "$DOTFILES_DIR/$npm_project/package.json" >/dev/null || npm_project=firstmate-tools
 old_version="$(jq -er --arg tool "$npm_package" '.dependencies[$tool]' \
-  "$DOTFILES_DIR/agent-tools/package.json")" ||
-  fail "agent-tools/package.json must contain exactly one dependency record for $npm_package"
+  "$DOTFILES_DIR/$npm_project/package.json")" ||
+  fail "$npm_project/package.json must contain exactly one dependency record for $npm_package"
 [[ "$old_version" != "$version" ]] || fail "$npm_package is already pinned to $version"
 old_ref="${tag_prefix}${old_version}"
 new_ref="${tag_prefix}${version}"
@@ -217,16 +224,16 @@ if ! jq -e -n --arg tool "$flake_input" \
 fi
 rm "$stage_dir/flake.lock.before-update"
 
-cp "$stage_dir/agent-tools/package.json" "$stage_dir/agent-tools/package.json.before-update"
-cp "$stage_dir/agent-tools/package-lock.json" "$stage_dir/agent-tools/package-lock.json.before-update"
+cp "$stage_dir/$npm_project/package.json" "$stage_dir/$npm_project/package.json.before-update"
+cp "$stage_dir/$npm_project/package-lock.json" "$stage_dir/$npm_project/package-lock.json.before-update"
 (
-  cd "$stage_dir/agent-tools"
+  cd "$stage_dir/$npm_project"
   "$MISE_BIN" exec -- npm install --package-lock-only --save-exact \
     --ignore-scripts --no-audit --no-fund "${npm_package}@${version}"
 )
 if ! jq -e -n --arg tool "$npm_package" \
-  --slurpfile old "$stage_dir/agent-tools/package.json.before-update" \
-  --slurpfile new "$stage_dir/agent-tools/package.json" '
+  --slurpfile old "$stage_dir/$npm_project/package.json.before-update" \
+  --slurpfile new "$stage_dir/$npm_project/package.json" '
     ($old[0] | .dependencies |= del(.[$tool]))
     == ($new[0] | .dependencies |= del(.[$tool]))
     and $new[0].dependencies[$tool] != null
@@ -234,8 +241,8 @@ if ! jq -e -n --arg tool "$npm_package" \
   fail "npm changed package.json outside the selected dependency $npm_package"
 fi
 if ! jq -e -n --arg tool "$npm_package" \
-  --slurpfile old "$stage_dir/agent-tools/package-lock.json.before-update" \
-  --slurpfile new "$stage_dir/agent-tools/package-lock.json" '
+  --slurpfile old "$stage_dir/$npm_project/package-lock.json.before-update" \
+  --slurpfile new "$stage_dir/$npm_project/package-lock.json" '
     ($old[0] | del(.packages)) == ($new[0] | del(.packages))
     and (($old[0].packages[""] | .dependencies |= del(.[$tool]))
          == ($new[0].packages[""] | .dependencies |= del(.[$tool])))
@@ -243,8 +250,8 @@ if ! jq -e -n --arg tool "$npm_package" \
   fail "npm lockfile changed root metadata or a direct dependency other than $npm_package"
 fi
 unrelated_lock_churn="$(jq -r -n --arg tool "$npm_package" \
-  --slurpfile old "$stage_dir/agent-tools/package-lock.json.before-update" \
-  --slurpfile new "$stage_dir/agent-tools/package-lock.json" \
+  --slurpfile old "$stage_dir/$npm_project/package-lock.json.before-update" \
+  --slurpfile new "$stage_dir/$npm_project/package-lock.json" \
   "$lock_closure_filter"'
     ($old[0]) as $old_lock | ($new[0]) as $new_lock
     | ([($old_lock.packages | keys[]), ($new_lock.packages | keys[])] | unique
@@ -257,8 +264,8 @@ if [[ -n "$unrelated_lock_churn" ]]; then
   printf '%s\n' "$unrelated_lock_churn" >&2
   fail "npm lockfile contains churn unrelated to $npm_package"
 fi
-rm "$stage_dir/agent-tools/package.json.before-update" \
-  "$stage_dir/agent-tools/package-lock.json.before-update"
+rm "$stage_dir/$npm_project/package.json.before-update" \
+  "$stage_dir/$npm_project/package-lock.json.before-update"
 
 trust_row="$(rg -F -- "https://github.com/kunchenguid/${npm_package})" "$stage_dir/TRUST.md" || true)"
 trust_count="$(printf '%s\n' "$trust_row" | awk 'NF { count++ } END { print count + 0 }')"

@@ -22,6 +22,8 @@ for path in \
   '.github/workflows/agent-tool-pins.yml' \
   'agent-tools/package.json' \
   'agent-tools/package-lock.json' \
+  'firstmate-tools/package.json' \
+  'firstmate-tools/package-lock.json' \
   'flake.lock' \
   'flake.nix' \
   'scripts/agent-tool-pins.tsv' \

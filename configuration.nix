@@ -1,6 +1,6 @@
 { brew-src, hostName, user, ... }:
 {
-  imports = [ ./homebrew.nix ];
+  imports = [ ./homebrew.nix ./modules/firstmate.nix ];
 
   # Determinate manages the Nix daemon installed by bootstrap.sh.
   nix.enable = false;

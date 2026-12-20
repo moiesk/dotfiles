@@ -25,7 +25,8 @@ it is untracked.
 
 Each `*-axi` tool is pinned three times and all three must name the same
 release: the `flake.nix` input supplies its **skill**, `agent-tools/package.json`
-supplies its **binary**, and its `TRUST.md` row **discloses** both. Bump all
+(`firstmate-tools/package.json` for `quota-axi` and `tasks-axi`) supplies its
+**binary**, and its `TRUST.md` row **discloses** both. Bump all
 three, or agents get a skill documenting a different version than the command
 they run, or a trust inventory that no longer describes what is installed.
 `./scripts/validate.sh` enforces the agreement.

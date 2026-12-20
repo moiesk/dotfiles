@@ -1,12 +1,17 @@
-{ config, dotfilesDir, inputs, pkgs, user, ... }:
+{ config, dotfilesDir, inputs, osConfig, pkgs, user, ... }:
 let
   dotfiles = dotfilesDir;
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/${path}";
-  agentHelper = name: package: entrypoint: pkgs.writeShellScriptBin name ''
+  firstmate = osConfig.dotfiles.firstmate.enable;
+  # `project` names the locked npm tree under ~/.local/share that
+  # scripts/post-switch.sh installs.
+  npmHelper = project: name: package: entrypoint: pkgs.writeShellScriptBin name ''
     exec ${mise}/bin/mise exec -- node \
-      "$HOME/.local/share/agent-tools/node_modules/${package}/${entrypoint}" \
+      "$HOME/.local/share/${project}/node_modules/${package}/${entrypoint}" \
       "$@"
   '';
+  agentHelper = npmHelper "agent-tools";
+  firstmateHelper = npmHelper "firstmate-tools";
   piWrapper = pkgs.writeShellScriptBin "pi" ''
     exec ${mise}/bin/mise exec -- \
       "$HOME/.local/share/agent-tools/node_modules/.bin/pi" \
@@ -126,6 +131,7 @@ let
     (packageSkill "chrome-devtools-axi" "${inputs.chrome-devtools-axi}/skills/chrome-devtools-axi")
     (packageSkill "gh-axi" "${inputs.gh-axi}/skills/gh-axi")
     (renamedPackageSkill "lavish-axi" "lavish" "${inputs.lavish-axi}/skills/lavish")
+  ] ++ pkgs.lib.optionals firstmate [
     (packageSkill "quota-axi" "${inputs.quota-axi}/skills/quota-axi")
     (packageSkill "tasks-axi" "${inputs.tasks-axi}/skills/tasks-axi")
   ];
@@ -186,15 +192,16 @@ in
     starship
     tabiew
     tmux
-    treehouse
     uv
     wget
     piWrapper
     (agentHelper "gh-axi" "gh-axi" "dist/bin/gh-axi.js")
     (agentHelper "chrome-devtools-axi" "chrome-devtools-axi" "dist/bin/chrome-devtools-axi.js")
     (agentHelper "lavish-axi" "lavish-axi" "dist/cli.mjs")
-    (agentHelper "quota-axi" "quota-axi" "dist/bin/quota-axi.js")
-    (agentHelper "tasks-axi" "tasks-axi" "dist/bin/tasks-axi.js")
+  ] ++ pkgs.lib.optionals firstmate [
+    treehouse
+    (firstmateHelper "quota-axi" "quota-axi" "dist/bin/quota-axi.js")
+    (firstmateHelper "tasks-axi" "tasks-axi" "dist/bin/tasks-axi.js")
   ];
 
   home.sessionVariables = {

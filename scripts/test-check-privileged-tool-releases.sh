@@ -81,8 +81,8 @@ FIXTURE_GITHUB_PUBLISHED_AT="$(epoch_to_iso "$pinned_published_epoch")"
 # fresh latest one patch above that.
 FIXTURE_NPM_PACKAGE='quota-axi'
 FIXTURE_NPM_PINNED="$(jq -er --arg package "$FIXTURE_NPM_PACKAGE" \
-  '.dependencies[$package]' "$DOTFILES_DIR/agent-tools/package.json")" ||
-  fixture_error "agent-tools/package.json has no $FIXTURE_NPM_PACKAGE pin to build on"
+  '.dependencies[$package]' "$DOTFILES_DIR/firstmate-tools/package.json")" ||
+  fixture_error "firstmate-tools/package.json has no $FIXTURE_NPM_PACKAGE pin to build on"
 [[ "$FIXTURE_NPM_PINNED" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] ||
   fixture_error "the $FIXTURE_NPM_PACKAGE pin ($FIXTURE_NPM_PINNED) is not a plain major.minor.patch version"
 FIXTURE_NPM_INTERMEDIATE="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
@@ -100,8 +100,11 @@ done
   history_revision="$(git -C "$DOTFILES_HISTORY_DIR" rev-parse --verify HEAD)"
 FIXTURE_NPM_PREVIOUS=''
 while [[ -n "$history_revision" ]]; do
-  history_pin="$(git -C "$DOTFILES_HISTORY_DIR" show "$history_revision:agent-tools/package.json" |
-    jq -er --arg package "$FIXTURE_NPM_PACKAGE" '.dependencies[$package]')" ||
+  # History may predate the move to firstmate-tools, so read both manifests.
+  history_pin="$(for manifest in {agent-tools,firstmate-tools}/package.json; do
+    git -C "$DOTFILES_HISTORY_DIR" show "$history_revision:$manifest" 2>/dev/null || true
+  done | jq -ser --arg package "$FIXTURE_NPM_PACKAGE" \
+    'map(.dependencies // {}) | add | .[$package] // empty')" ||
     fixture_error "could not derive historical $FIXTURE_NPM_PACKAGE pin"
   if [[ "$history_pin" != "$FIXTURE_NPM_PINNED" ]]; then
     FIXTURE_NPM_PREVIOUS="$history_pin"
@@ -144,8 +147,8 @@ cat >"$tmp_dir/npm" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 package="$2"
-pinned="$(jq -r --arg package "$package" \
-  '.dependencies[$package]' "$DOTFILES_DIR/agent-tools/package.json")"
+pinned="$(jq -sr --arg package "$package" 'map(.dependencies) | add | .[$package]' \
+  "$DOTFILES_DIR/agent-tools/package.json" "$DOTFILES_DIR/firstmate-tools/package.json")"
 if [[ "${FIXTURE_MODE:-}" == malformed-pinned && "$package" == "$FIXTURE_NPM_PACKAGE" ]]; then
   jq -n --arg pinned "$pinned" \
     '{
@@ -403,12 +406,12 @@ grep -Fq "$FIXTURE_NPM_PACKAGE pinned release $FIXTURE_NPM_PINNED is inside cool
 
 if ! ruby -ryaml -e '
   updates = YAML.safe_load_file(ARGV.fetch(0)).fetch("updates")
-  npm_updates = updates.select do |entry|
-    entry["package-ecosystem"] == "npm" && entry["directory"] == "/agent-tools"
-  end
-  exit(npm_updates.length == 1 && npm_updates.first.dig("schedule", "interval") == "daily" ? 0 : 1)
+  npm_updates = updates.select { |entry| entry["package-ecosystem"] == "npm" }
+  covered = npm_updates.flat_map { |entry| entry.fetch("directories") }.sort
+  daily = npm_updates.all? { |entry| entry.dig("schedule", "interval") == "daily" }
+  exit(covered == ["/agent-tools", "/firstmate-tools"] && daily ? 0 : 1)
 ' "$DOTFILES_DIR/.github/dependabot.yml"; then
-  printf '%s\n' 'error: npm Dependabot checks must run daily so updates are proposed when cooldown expires' >&2
+  printf '%s\n' 'error: both npm manifests need daily Dependabot checks so updates are proposed when cooldown expires' >&2
   exit 1
 fi
 
