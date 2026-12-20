@@ -74,7 +74,9 @@ intentionally favors the latest available release, including for
 self-updating or unversioned apps such as agent harnesses. Rex updates itself
 through Sparkle.
 The final doctor check fails if any Homebrew formula or cask other than Rex is
-still outdated. Cask and formula harnesses
+still outdated, or if Homebrew cannot load its package data to tell, as from
+the mini's `agent` account, which cannot write the admin's Homebrew lock folder.
+Cask and formula harnesses
 upgrade through Homebrew, while Pi (`@earendil-works/pi-coding-agent`) is
 installed from its latest npm release on every rebuild by
 `scripts/post-switch.sh`, with the doctor confirming it is present. The

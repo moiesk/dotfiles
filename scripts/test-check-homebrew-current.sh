@@ -59,4 +59,21 @@ fi
   exit 1
 }
 
+# brew outdated's output from the mini's agent account, which cannot write the
+# admin's Homebrew lock folder: it lists nothing and exits 0.
+BREW_TEST_STDOUT=''
+BREW_TEST_STDERR=$'==> Downloading Homebrew API data\n\xe2\x9c\x98 JSON API packages.arm64_golden_gate.jws.json\nError: Permission denied @ rb_sysopen - /opt/homebrew/var/homebrew/locks/packages.arm64_golden_gate.jws.json.download.lock\n'
+BREW_TEST_STATUS=0
+export BREW_TEST_STDOUT BREW_TEST_STDERR BREW_TEST_STATUS
+if output="$(run_check)"; then
+  printf '%s\n' 'error: brew could not load its package data, yet packages were reported current' >&2
+  exit 1
+else
+  status=$?
+fi
+[[ "$status" -eq 2 && "$output" == 'Homebrew could not check for outdated packages: ==> Downloading Homebrew API data ✘ JSON API packages.arm64_golden_gate.jws.json Error: Permission denied @ rb_sysopen - /opt/homebrew/var/homebrew/locks/packages.arm64_golden_gate.jws.json.download.lock' ]] || {
+  printf 'error: unexpected unloaded-data result (%s): %s\n' "$status" "$output" >&2
+  exit 1
+}
+
 printf '%s\n' 'Homebrew current-check tests passed'
