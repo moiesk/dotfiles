@@ -89,5 +89,22 @@ printf '==> applying nix-darwin configuration\n'
 sudo darwin-rebuild switch --flake "$DOTFILES_DIR#$HOST" "${BREW_OVERRIDE[@]}"
 
 "$DOTFILES_DIR/scripts/post-switch.sh"
+
+# post-switch.sh installs into the account that runs it, and the mini's agent
+# account has no sudo to rebuild, so run it for every other account Home
+# Manager configures here. As in Home Manager's own activation, asuser runs it
+# in that account's login session, where launchctl reaches its no-mistakes
+# daemon; / is a working directory every account can read, unlike the admin's
+# home.
+home_user_names="$(nix eval --raw "$DOTFILES_DIR#darwinConfigurations.$HOST.config.home-manager.users" \
+  --apply 'users: builtins.concatStringsSep " " (builtins.attrNames users)')"
+read -r -a home_users <<<"$home_user_names"
+for home_user in "${home_users[@]}"; do
+  [[ "$home_user" != "$(id -un)" ]] || continue
+  printf '==> installing user-scoped tools for %s\n' "$home_user"
+  (cd / && sudo launchctl asuser "$(id -u "$home_user")" \
+    sudo -u "$home_user" -H "$DOTFILES_DIR/scripts/post-switch.sh")
+done
+
 "$DOTFILES_DIR/scripts/nix-gc.sh"
 "$DOTFILES_DIR/scripts/doctor.sh"

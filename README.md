@@ -142,7 +142,8 @@ After a rebuild, `scripts/post-switch.sh` restarts the no-mistakes daemon to
 refresh its PATH. If pipeline runs are active, the restart is skipped; run
 `no-mistakes daemon restart` when they finish. An account with no GUI login
 session (the mini's admin over SSH) skips the restart: on the mini the daemon
-runs as the `agent` account, whose own `post-switch.sh` run restarts it.
+runs as the `agent` account, whose own `post-switch.sh` run, which `rebuild.sh`
+starts in that account's login session, restarts it.
 
 After rebuilding, open a new shell and run:
 
@@ -230,9 +231,10 @@ The mini needs, before that first run:
 `modules/headless.nix` turns on key-only SSH, never-sleep, restart after
 power loss, and wake for network access. Only the admin can sign in over SSH
 (`AllowUsers`), so the `agent` account cannot grant itself an SSH login.
-Run `scripts/post-switch.sh` from the `agent` account too, so it gets its own
-agent tools and runtimes. Run it again there after a rebuild that changes
-`agent-tools/` or `firstmate-tools/`.
+After the admin's `scripts/post-switch.sh`, `rebuild.sh` runs it again as every
+other account Home Manager configures, here the `agent` account, so that account
+gets its own agent tools and runtimes. `bootstrap.sh` installs only the admin's;
+run `./rebuild.sh` once after it.
 
 ## Repository map
 
