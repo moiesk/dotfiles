@@ -239,11 +239,11 @@ agent tools and runtimes. Run it again there after a rebuild that changes
 | Path | Purpose |
 | --- | --- |
 | `flake.nix` / `flake.lock` | Pinned nix-darwin, Home Manager, nix-homebrew, and nixpkgs inputs |
-| `configuration.nix` | Platform, user, and the three requested macOS behaviors |
+| `configuration.nix` | Platform, user, and system-wide settings |
 | `homebrew.nix` | Homebrew packages every host gets, and the strict convergence policy |
 | `hosts/*.nix` | Per-machine settings and Homebrew packages (`mac`, `mini`) |
 | `modules/headless.nix` | Always-on server settings used by the mini |
-| `home.nix` | Shell, Git, environment variables, and out-of-store symlinks |
+| `home.nix` | Shell, Git, environment variables, the three requested macOS behaviors for every account, and out-of-store symlinks |
 | `modules/firstmate.nix` | The switch for Firstmate and the tools only it uses |
 | `agent-tools/`, `firstmate-tools/` | Locked npm tools for every host, and for Firstmate hosts only |
 | `AGENTS.md` / `CLAUDE.md` | Project-local instructions (`CLAUDE.md` imports `AGENTS.md`) |

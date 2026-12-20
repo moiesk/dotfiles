@@ -156,6 +156,24 @@ in
   # derivation that drops Nix store-path context and warns on every rebuild.
   manual.manpages.enable = false;
 
+  # ADOPTERS: these are the repo owner's preferred macOS defaults. They are
+  # intentionally not copied from the reference dotfiles repository; adjust them
+  # to taste.
+  #
+  # They live here, not in nix-darwin's system.defaults, because nix-darwin
+  # writes user defaults for system.primaryUser only; the mini's agent account,
+  # which holds that machine's screen session, would never get them. Nothing
+  # restarts the Dock, so a changed Dock setting shows at the next sign-in.
+  targets.darwin.defaults = {
+    "com.apple.dock".autohide = true;
+    NSGlobalDomain.AppleInterfaceStyleSwitchesAutomatically = true;
+    "com.apple.finder" = {
+      ShowTabView = true;
+      FinderSpawnTab = true;
+      AppleWindowTabbingMode = "always";
+    };
+  };
+
   home.packages = with pkgs; [
     android-tools
     btop

@@ -22,19 +22,6 @@
   environment.etc."codex/config.toml".text =
     builtins.readFile ./home/.codex/config.defaults.toml;
 
-  # ADOPTERS: these are the repo owner's preferred macOS defaults. They are
-  # intentionally not copied from the reference dotfiles repository; adjust them
-  # to taste.
-  system.defaults = {
-    dock.autohide = true;
-    NSGlobalDomain.AppleInterfaceStyleSwitchesAutomatically = true;
-    CustomUserPreferences."com.apple.finder" = {
-      ShowTabView = true;
-      FinderSpawnTab = true;
-      AppleWindowTabbingMode = "always";
-    };
-  };
-
   nix-homebrew = {
     enable = true;
     autoMigrate = true;
