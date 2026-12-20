@@ -170,9 +170,9 @@ together; see `AGENTS.md` for the full bump procedure.
 ## Zsh history
 
 Interactive Zsh sessions use `~/.history`. Sessions started with a nonempty
-`FM_AGENT_SHELL` write to `~/.history-agents` instead. On the mini, Firstmate's current
-Rex worker launch does not set this marker before Zsh starts, so its typed
-launch commands still enter `~/.history`.
+`FM_AGENT_SHELL` write to `~/.history-agents` instead. On the mini,
+Firstmate's current Rex worker launch does not set this marker before Zsh
+starts, so its typed launch commands still enter `~/.history`.
 
 ## Hosts
 
@@ -320,8 +320,8 @@ Matt Pocock skills are deliberately excluded. The `matt-pocock-skills` input is
 pinned to a tagged release in `flake.nix`; new skills in an included category are
 discovered automatically after bumping that tag in a reviewed `flake.nix` edit.
 The package skills use their npm package names: `chrome-devtools-axi`, `gh-axi`,
-`lavish-axi`, and, on the mini only, `quota-axi` and `tasks-axi`. Pi's example-only dynamic-resources
-skill is deliberately excluded.
+`lavish-axi`, and, on the mini only, `quota-axi` and `tasks-axi`. Pi's
+example-only dynamic-resources skill is deliberately excluded.
 
 Firstmate is different: it is an agent distro whose clone contains mutable
 configuration and state. Only the mini installs it. Bootstrap there creates

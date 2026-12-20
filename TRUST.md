@@ -28,8 +28,8 @@ Instead:
 - Third-party source inputs and npm agent tools/support packages are **pinned**
   to an exact release/commit in [`flake.lock`](flake.lock) or
   [`agent-tools/package.json`](agent-tools/package.json) (and
-  [`firstmate-tools/package.json`](firstmate-tools/package.json) for the mini-only
-  npm tools). Rolling exceptions are
+  [`firstmate-tools/package.json`](firstmate-tools/package.json) for the
+  mini-only npm tools). Rolling exceptions are
   called out below. A new upstream release does nothing until the matching pin
   is moved on purpose. See the first-party harness stance and the foundational
   Nix inputs below for exceptions.
@@ -129,7 +129,8 @@ follow their separate stance, and
 
 ## Tier A — Privileged
 
-Wired into **every** agent harness (`quota-axi` on the mini only). These can act on GitHub, drive a real
+Wired into **every** agent harness (`quota-axi` on the mini only). These can
+act on GitHub, drive a real
 browser, or access local provider auth, including delegated credential refresh.
 A compromised Tier A tool is the highest-impact failure in the stack, so all
 three sit **behind the cooldown/review gate** and are pinned to exact releases.
@@ -179,8 +180,8 @@ work in this repo. Unlike every tool above, it is **not** a pinned flake input o
 a pinned npm version:
 
 - On the mini, `scripts/post-switch.sh` **clones** `kunchenguid/firstmate` into
-  `~/firstmate` **once**, then deliberately leaves that clone in place on every subsequent
-  rebuild (it only verifies the origin remote; it never replaces the checkout).
+  `~/firstmate` **once**, then deliberately leaves that clone in place on every
+  subsequent rebuild (it only verifies the origin remote; it never replaces the checkout).
 - The clone contains **mutable configuration and state** and updates itself
   **under firstmate's own update workflow**, on firstmate's own cadence.
 
@@ -217,7 +218,8 @@ tool outside Firstmate; integrity, signature, vulnerability, exact-pin, and
 review gates remain unchanged.
 
 Why it is nonetheless trusted: it is the intended supervisor for this exact
-setup, its clone and origin are checked by `scripts/doctor.sh` on the mini, and its
+setup, its clone and origin are checked by `scripts/doctor.sh` on the mini,
+and its
 state is kept separate from the tracked, pinned portable configuration.
 
 ---
