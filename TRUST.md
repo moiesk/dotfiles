@@ -115,6 +115,16 @@ non-admin `agent` account, which limits that reach to what the account can do.
 The unrelated `duet` cask (Duet Display, which needs a kernel extension) is
 deliberately not used.
 
+The mini also installs Google Chrome from the official
+[`google-chrome`](https://github.com/Homebrew/homebrew-cask/blob/HEAD/Casks/g/google-chrome.rb)
+homebrew-cask entry, which downloads Google's current stable build from
+`dl.google.com`. The cask records no checksum (`sha256 :no_check`) and names
+no versioned download, so Homebrew cannot hold a release back. Chrome
+therefore rolls like the apps above, with no pin and no cooldown, and each
+rebuild upgrades it to that build. It is the installed Chrome that
+`chrome-devtools-axi` launches by default, so on the mini agents drive it as
+the `agent` account.
+
 The asymmetry is intentional, not an oversight. These are first-party /
 lab-grade vendors shipping frequent bug-fixes to daily-driver tools, so holding
 a new release through a cooldown would mostly *delay the fixes the cooldown exists
