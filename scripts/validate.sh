@@ -210,6 +210,7 @@ done
 "$DOTFILES_DIR/scripts/test-check-homebrew-current.sh"
 "$DOTFILES_DIR/scripts/test-firstmate-floor-exceptions.sh"
 "$DOTFILES_DIR/scripts/test-check-privileged-tool-releases.sh"
+"$DOTFILES_DIR/scripts/test-parse5-override.sh"
 
 "$DOTFILES_DIR/scripts/check-secrets.sh"
 

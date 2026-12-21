@@ -8,6 +8,7 @@ on:
       - "agent-tools/**"
       - "firstmate-tools/**"
       - "scripts/npm-audit.sh"
+      - "scripts/test-parse5-override.sh"
       - "security/npm-audit-exceptions.json"
   push:
     branches:
@@ -18,6 +19,7 @@ on:
       - "agent-tools/**"
       - "firstmate-tools/**"
       - "scripts/npm-audit.sh"
+      - "scripts/test-parse5-override.sh"
       - "security/npm-audit-exceptions.json"
   schedule:
     - cron: "17 13 * * *"
@@ -95,5 +97,8 @@ jobs:
       - run: '"$AGENT_TOOLS_PREFIX/node_modules/.bin/gh-axi" --help'
       - run: '"$AGENT_TOOLS_PREFIX/node_modules/.bin/chrome-devtools-axi" --help'
       - run: '"$AGENT_TOOLS_PREFIX/node_modules/.bin/lavish-axi" --help'
+      - name: Prove the parse5 override and lavish render
+        working-directory: ${{ github.workspace }}
+        run: ./scripts/test-parse5-override.sh
       - run: npm ci && node_modules/.bin/quota-axi --help && node_modules/.bin/tasks-axi --help
         working-directory: firstmate-tools

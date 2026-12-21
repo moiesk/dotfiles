@@ -79,6 +79,11 @@ Pi 1.8.0 also pulls vulnerable `@stablelib/ed25519` 1.0.3 through
 GHSA-x3ff-w252-2g7j; remove it when that dependency chain adopts a fixed release.
 Pi 1.10.0 pins vulnerable `semver` 7.8.5; the override to 7.8.6 clears
 GHSA-rfgr-cjwv-66j6 until Pi adopts the patched release.
+`lavish-axi` 0.1.100 declares `parse5` ^8.0.1, and the lockfile had resolved
+8.0.1. `agent-tools/package.json` overrides that transitive dependency to
+8.1.1, which clears GHSA-wp8c-jm64-5g84. parse5 8.1.1 depends on `entities`
+^9.0.0, so the lockfile also moves `entities` from 8.0.0 to 9.0.0. Remove the
+override when lavish-axi locks or declares parse5 >= 8.1.1.
 
 `grok-build` is xAI's terminal coding agent
 ([`x.ai/build`](https://x.ai/build)), distributed as an official
