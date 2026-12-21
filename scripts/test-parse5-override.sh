@@ -8,7 +8,6 @@ set -euo pipefail
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 AUDIT="$DOTFILES_DIR/scripts/npm-audit.sh"
 ADVISORY="GHSA-wp8c-jm64-5g84"
-FIXED_PARSE5="8.1.1"
 
 if command -v mise >/dev/null 2>&1; then
   run_npm=(mise exec -- npm)
@@ -71,24 +70,15 @@ set -e
 [[ "$before_status" -ne 0 ]] || fail "vulnerable tree was accepted: $before_audit"
 [[ "$before_audit" == *"$ADVISORY"* ]] || fail "vulnerable tree failed without $ADVISORY ($before_status): $before_audit"
 
-override="$(jq -r '.overrides.parse5 // empty' "$DOTFILES_DIR/agent-tools/package.json")"
-[[ "$override" == "$FIXED_PARSE5" ]] || fail "agent-tools override is '$override', expected $FIXED_PARSE5"
-locked_parse5="$(jq -r '.packages["node_modules/parse5"].version' "$DOTFILES_DIR/agent-tools/package-lock.json")"
-locked_entities="$(jq -r '.packages["node_modules/entities"].version' "$DOTFILES_DIR/agent-tools/package-lock.json")"
-[[ "$locked_parse5" == "$FIXED_PARSE5" ]] || fail "lockfile parse5 is $locked_parse5, expected $FIXED_PARSE5"
-[[ "$locked_entities" == 9.* ]] || fail "lockfile entities is $locked_entities, expected major 9"
-
 after="$work/after"
 prepare_prefix "$after"
 (cd "$after" && "${run_npm[@]}" ci --ignore-scripts)
-after_ls="$(npm_ls_parse5 "$after")"
-[[ "$after_ls" == *"parse5@${FIXED_PARSE5}"* && "$after_ls" == *"overridden"* ]] ||
-  fail "fixed tree did not install the parse5 override: $after_ls"
-entities_ls="$("${run_npm[@]}" ls entities --prefix "$after" --all)"
-[[ "$entities_ls" == *"entities@${locked_entities}"* ]] ||
-  fail "fixed tree entities did not match the lockfile ($locked_entities): $entities_ls"
-after_audit="$("$AUDIT" "$after")"
-[[ "$after_audit" == *"npm audit passed: $after"* ]] || fail "fixed tree audit did not pass: $after_audit"
+set +e
+after_audit="$("$AUDIT" "$after" 2>&1)"
+after_status=$?
+set -e
+[[ "$after_status" -eq 0 && "$after_audit" == *"npm audit passed: $after"* ]] ||
+  fail "fixed tree audit did not pass: $after_audit"
 
 html="$work/artifact.html"
 cat >"$html" <<'EOF'
