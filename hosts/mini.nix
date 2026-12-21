@@ -31,5 +31,7 @@
     "claude"
     # Claude Duet (Anthropic). Not the unrelated `duet` cask (Duet Display).
     "claude-duet"
+    # chrome-devtools-axi launches this installed stable Chrome by default.
+    "google-chrome"
   ];
 }
