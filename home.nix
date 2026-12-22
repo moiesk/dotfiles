@@ -255,6 +255,9 @@ in
     # It already runs binaries from that prefix, so trusting its completions
     # adds nothing; the Homebrew owner keeps the normal audit.
     completionInit = ''
+      # Official Codex and Grok completions, written per account by
+      # scripts/install-agent-clis.sh. Must precede compinit.
+      fpath=("${config.home.homeDirectory}/.local/share/zsh/site-functions" $fpath)
       autoload -U compinit
       if [[ -e /opt/homebrew/share/zsh && ! -O /opt/homebrew/share/zsh ]]; then
         compinit -u
@@ -303,6 +306,17 @@ in
       [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
       agy() { PATH="${agyDefaultShell}/bin:$PATH" command agy "$@"; }
+
+      # The official Codex installer owns ~/.local/bin/codex, so the laptop's
+      # theme wrapper cannot stay a file there. It is moved to
+      # codex.dotfiles-backup on the first install.
+      codex() {
+        local theme="catppuccin-latte"
+        if [[ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" == "Dark" ]]; then
+          theme="catppuccin-mocha"
+        fi
+        "$HOME/.local/bin/codex" -c "tui.theme=\"''${theme}\"" "$@"
+      }
     '';
   };
 

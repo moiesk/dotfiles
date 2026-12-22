@@ -35,12 +35,7 @@
     ];
 
     casks = [
-      "claude-code"
-      "codex"
       "ghostty"
-      # Grok Build, xAI's terminal coding agent. The cask installs two
-      # binaries, `grok` and `agent`; the generic `agent` name is upstream's.
-      "grok-build"
       # Rex, the daily terminal; rex.nix tracks its settings. The cask also
       # links the `rex` CLI into Homebrew's bin. Rex updates itself through
       # Sparkle, so Homebrew stays off its upgrades: a cask upgrade runs the

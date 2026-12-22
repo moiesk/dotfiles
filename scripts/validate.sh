@@ -80,8 +80,9 @@ fi
 for install_script in bootstrap.sh rebuild.sh scripts/*.sh; do
   [[ "$install_script" == "scripts/validate.sh" ]] && continue
   # Pi is a deliberately rolling first-party harness (decisions #34/#36): its
-  # single sanctioned `@latest` install in post-switch.sh is exempt. Every other
-  # agent tool must still use an exact version and a locked local install.
+  # single sanctioned `@latest` install in post-switch.sh is exempt. Claude
+  # Code, Codex and Grok roll through their official installers instead.
+  # Every other agent tool must still use an exact version and a locked local install.
   if rg -n '@latest|npm install[^#]*--global|bun add[^#]*--global' \
     "$install_script" | rg -v '@earendil-works/pi-coding-agent@latest'; then
     printf '%s\n' 'error: agent tools must use exact versions and locked local installs' >&2
@@ -208,6 +209,7 @@ done
 "$DOTFILES_DIR/scripts/test-check-agent-tool-pins.sh"
 "$DOTFILES_DIR/scripts/test-update-agent-tool-pin.sh"
 "$DOTFILES_DIR/scripts/test-check-homebrew-current.sh"
+"$DOTFILES_DIR/scripts/test-retire-harness-casks.sh"
 "$DOTFILES_DIR/scripts/test-firstmate-floor-exceptions.sh"
 "$DOTFILES_DIR/scripts/test-check-privileged-tool-releases.sh"
 

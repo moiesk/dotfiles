@@ -65,9 +65,10 @@ AGENT_TOOLS_PREFIX="$HOME/.local/share/agent-tools"
 install_locked_tools agent-tools
 
 # Pi is a first-party harness (decisions #34/#36): it deliberately rolls to the
-# latest published release on every rebuild, like the claude-code/codex casks —
-# no pin, no cooldown. It is therefore installed on top of the pinned,
-# lockfile-driven tools above rather than being listed in package.json/-lock.
+# latest published release on every rebuild, like the official Claude Code,
+# Codex and Grok installers — no pin, no cooldown. It is therefore installed
+# on top of the pinned, lockfile-driven tools above rather than being listed
+# in package.json/-lock.
 # This is the one sanctioned latest-install; validate.sh exempts exactly it.
 mise exec -- npm install --prefix "$AGENT_TOOLS_PREFIX" \
   @earendil-works/pi-coding-agent@latest
@@ -119,6 +120,9 @@ fi
 if ! uv tool list | rg -q '^interrogate v1\.7\.0$'; then
   uv tool install --force interrogate==1.7.0
 fi
+
+say "installing official Claude Code, Codex and Grok"
+"$DOTFILES_DIR/scripts/install-agent-clis.sh"
 
 # The no-mistakes daemon takes its PATH from a login-shell probe at startup, so
 # it only sees shell changes (such as mise's shims) after a restart. Without

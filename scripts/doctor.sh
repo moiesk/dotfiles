@@ -43,6 +43,58 @@ for command_name in "${command_names[@]}"; do
   fi
 done
 
+# Official per-account copies. Homebrew's bin must not still shadow them.
+resolve_link() {
+  local path="$1" next="" dir="" seen=0
+  while [[ -L "$path" && "$seen" -lt 16 ]]; do
+    next="$(readlink "$path")" || return 1
+    if [[ "$next" != /* ]]; then
+      dir="$(cd "$(dirname "$path")" && pwd -P)" || return 1
+      next="$dir/$next"
+    fi
+    path="$next"
+    seen=$((seen + 1))
+  done
+  printf '%s\n' "$path"
+}
+
+check_official_cli() {
+  local name="$1" vendor="$2" resolved="" real=""
+  resolved="$(command -v "$name" 2>/dev/null || true)"
+  if [[ "$resolved" != "$HOME/.local/bin/$name" ]]; then
+    fail "$name resolves to ${resolved:-<missing>}, expected $HOME/.local/bin/$name"
+    return
+  fi
+  if ! real="$(resolve_link "$resolved")"; then
+    fail "$name link could not be resolved"
+    return
+  fi
+  case "$real" in
+    "$vendor" | "$vendor"/*) ;;
+    *)
+      fail "$name does not link into $vendor (resolved $real)"
+      return
+      ;;
+  esac
+  if "$resolved" --version >/dev/null 2>&1; then
+    pass "$name is the official copy in ~/.local/bin"
+  else
+    fail "$name --version failed"
+  fi
+}
+
+check_official_cli claude "$HOME/.local/share/claude"
+check_official_cli codex "$HOME/.codex/packages/standalone"
+check_official_cli grok "$HOME/.grok"
+
+for leftover in claude codex grok agent; do
+  if [[ -e "/opt/homebrew/bin/$leftover" || -L "/opt/homebrew/bin/$leftover" ]]; then
+    fail "$leftover is still in /opt/homebrew/bin"
+  else
+    pass "no $leftover in /opt/homebrew/bin"
+  fi
+done
+
 # The ghostty cask links no command into Homebrew's bin, so PATH finds it only
 # in shells whose PATH already has the app's folder; check the app's own copy.
 if [[ -x /Applications/Ghostty.app/Contents/MacOS/ghostty ]]; then
