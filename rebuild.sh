@@ -10,6 +10,11 @@ usage: rebuild.sh [--yes] [--help]
 
 Reapply the nix-darwin configuration with darwin-rebuild switch.
 
+Before that preview, scripts/retire-harness-casks.sh installs official
+Claude Code, Codex and Grok copies and uninstalls those casks without --zap
+when they are installed but no longer declared. The claude-code zap would
+delete ~/.claude.json, so this runs even when --yes skips the preview.
+
 Before switching, the strict Homebrew cleanup (cleanup = "zap") is previewed via
 scripts/homebrew-preflight.sh, which lists undeclared formulae, casks, and taps
 that the rebuild would remove and requires confirmation before proceeding.
@@ -71,6 +76,8 @@ fi
 BREW_REV="$("$DOTFILES_DIR/scripts/update-homebrew.sh")"
 # Build and switch against the same latest brew-src without writing flake.lock.
 BREW_OVERRIDE=(--override-input brew-src "github:Homebrew/brew/$BREW_REV")
+
+"$DOTFILES_DIR/scripts/retire-harness-casks.sh"
 
 if [[ "$REBUILD_YES" == "1" ]]; then
   printf '==> skipping Homebrew cleanup preview (opt-out set)\n'

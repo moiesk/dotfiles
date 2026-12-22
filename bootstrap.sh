@@ -62,7 +62,8 @@ BREW_REV="$("$DOTFILES_DIR/scripts/update-homebrew.sh")"
 "$DOTFILES_DIR/scripts/check-dotfiles-dir.sh" "$HOST"
 "$DOTFILES_DIR/scripts/check-headless-account.sh" "$HOST"
 
-say "Step 5/7: preview strict Homebrew cleanup"
+say "Step 5/7: replace retired harness casks, then preview Homebrew cleanup"
+"$DOTFILES_DIR/scripts/retire-harness-casks.sh"
 "$DOTFILES_DIR/scripts/homebrew-preflight.sh"
 
 say "Step 6/7: apply the first nix-darwin build"

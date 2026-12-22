@@ -43,6 +43,40 @@ for command_name in "${command_names[@]}"; do
   fi
 done
 
+# Official per-account copies. Homebrew's bin must not still shadow them.
+# /bin/realpath canonicalizes '..' and is on sudo's secure_path.
+check_official_cli() {
+  local name="$1" vendor="$2" resolved="" real="" vendor_root=""
+  resolved="$(command -v "$name" 2>/dev/null || true)"
+  if [[ "$resolved" != "$HOME/.local/bin/$name" ]]; then
+    fail "$name resolves to ${resolved:-<missing>}, expected $HOME/.local/bin/$name"
+    return
+  fi
+  real="$(/bin/realpath -q "$resolved" 2>/dev/null || true)"
+  vendor_root="$(/bin/realpath -q "$vendor" 2>/dev/null || true)"
+  if [[ -z "$real" || -z "$vendor_root" ]] || [[ "$real" != "$vendor_root" && "$real" != "$vendor_root"/* ]]; then
+    fail "$name does not link into $vendor (resolved ${real:-<missing>})"
+    return
+  fi
+  if "$resolved" --version >/dev/null 2>&1; then
+    pass "$name is the official copy in ~/.local/bin"
+  else
+    fail "$name --version failed"
+  fi
+}
+
+check_official_cli claude "$HOME/.local/share/claude"
+check_official_cli codex "$HOME/.codex/packages/standalone"
+check_official_cli grok "$HOME/.grok"
+
+for leftover in claude codex grok agent; do
+  if [[ -e "/opt/homebrew/bin/$leftover" || -L "/opt/homebrew/bin/$leftover" ]]; then
+    fail "$leftover is still in /opt/homebrew/bin"
+  else
+    pass "no $leftover in /opt/homebrew/bin"
+  fi
+done
+
 # The ghostty cask links no command into Homebrew's bin, so PATH finds it only
 # in shells whose PATH already has the app's folder; check the app's own copy.
 if [[ -x /Applications/Ghostty.app/Contents/MacOS/ghostty ]]; then

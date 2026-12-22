@@ -1,5 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "autoUpdatesChannel": "latest",
   "statusLine": {
     "type": "command",
     "command": "node ~/.claude/hooks/statusline.js"

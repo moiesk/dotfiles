@@ -59,15 +59,30 @@ tiers entirely, under the [disclosed-but-not-pinned stance](#nvim-stance).
 
 ### First-party harnesses — deliberately rolling ⚠️
 
-The agent harnesses this repo treats as **first-party** — the `claude-code`,
-`codex`, `grok-build`, and `antigravity-cli` Homebrew casks, the OMP formula from
-[`can1357/homebrew-tap`](https://github.com/can1357/homebrew-tap), and the Pi npm
-runtime (`@earendil-works/pi-coding-agent`) — are **deliberately not pinned**.
-They roll to the latest published release on every rebuild, with **no pin and no
+The agent harnesses this repo treats as **first-party** are **deliberately
+not pinned**. They roll to the latest published release, with **no pin and no
 cooldown** (decisions #34/#36, the OMP adoption decision, the Grok Build
-adoption decision, and the Antigravity CLI adoption decision). OMP and Pi are
-therefore **absent from the third-party inventory below** — they carry no rows,
-and neither do Grok Build or the Antigravity CLI.
+adoption decision, and the Antigravity CLI adoption decision).
+
+Claude Code, Codex and Grok Build are installed per account by
+`scripts/install-agent-clis.sh`, which `scripts/post-switch.sh` runs on every
+rebuild. Each copy also updates itself between rebuilds. Their sources and
+checks:
+
+- Claude Code: `https://claude.ai/install.sh` downloads from
+  `downloads.claude.ai` and checks a manifest SHA-256. The tracked channel is
+  `autoUpdatesChannel` = `latest`.
+- Codex: `https://chatgpt.com/codex/install.sh` downloads from
+  `releases.openai.com`, falls back to GitHub, and checks SHA-256 digests.
+- Grok Build: `https://x.ai/cli/unified/install.sh` downloads from
+  `x.ai/cli/unified`, falls back to Google Cloud Storage, and checks a
+  `.sha256` file. The installer also links `gork`, `agent-host` and
+  `cursor-agent` where that name is free.
+
+The Antigravity CLI remains the `antigravity-cli` Homebrew cask. OMP remains
+the formula from [`can1357/homebrew-tap`](https://github.com/can1357/homebrew-tap).
+Pi remains the npm runtime (`@earendil-works/pi-coding-agent`). All of these
+are **absent from the third-party inventory below** — they carry no rows.
 
 Pi remains rolling, but `agent-tools/package.json` overrides its transitive
 `minimatch` dependency to 11.0.10. Pi 1.7.0 pinned vulnerable `minimatch` 11.0.3,
@@ -80,12 +95,10 @@ GHSA-x3ff-w252-2g7j; remove it when that dependency chain adopts a fixed release
 Pi 1.10.0 pins vulnerable `semver` 7.8.5; the override to 7.8.6 clears
 GHSA-rfgr-cjwv-66j6 until Pi adopts the patched release.
 
-`grok-build` is xAI's terminal coding agent
-([`x.ai/build`](https://x.ai/build)), distributed as an official
-[homebrew-cask](https://github.com/Homebrew/homebrew-cask/blob/HEAD/Casks/g/grok-build.rb)
-entry that downloads a per-version binary from `https://x.ai/cli/` under a
-checksum recorded in the cask, and installs it as both `grok` and `agent`. As a
-full coding agent it has the same reach as the others in this group: it runs as
+Grok Build is xAI's terminal coding agent
+([`x.ai/build`](https://x.ai/build)). The unified installer puts the binaries
+under `~/.grok` and links `grok` and `agent` into `~/.local/bin`. As a full
+coding agent it has the same reach as the others in this group: it runs as
 the local user, reads and writes the working tree, executes commands, and manages
 its own credentials and state. See [agent settings guidance](README.md#agent-instructions)
 for what this repository manages.
