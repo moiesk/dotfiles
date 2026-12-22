@@ -44,38 +44,20 @@ for command_name in "${command_names[@]}"; do
 done
 
 # Official per-account copies. Homebrew's bin must not still shadow them.
-resolve_link() {
-  local path="$1" next="" dir="" seen=0
-  while [[ -L "$path" && "$seen" -lt 16 ]]; do
-    next="$(readlink "$path")" || return 1
-    if [[ "$next" != /* ]]; then
-      dir="$(cd "$(dirname "$path")" && pwd -P)" || return 1
-      next="$dir/$next"
-    fi
-    path="$next"
-    seen=$((seen + 1))
-  done
-  printf '%s\n' "$path"
-}
-
+# /bin/realpath canonicalizes '..' and is on sudo's secure_path.
 check_official_cli() {
-  local name="$1" vendor="$2" resolved="" real=""
+  local name="$1" vendor="$2" resolved="" real="" vendor_root=""
   resolved="$(command -v "$name" 2>/dev/null || true)"
   if [[ "$resolved" != "$HOME/.local/bin/$name" ]]; then
     fail "$name resolves to ${resolved:-<missing>}, expected $HOME/.local/bin/$name"
     return
   fi
-  if ! real="$(resolve_link "$resolved")"; then
-    fail "$name link could not be resolved"
+  real="$(/bin/realpath -q "$resolved" 2>/dev/null || true)"
+  vendor_root="$(/bin/realpath -q "$vendor" 2>/dev/null || true)"
+  if [[ -z "$real" || -z "$vendor_root" ]] || [[ "$real" != "$vendor_root" && "$real" != "$vendor_root"/* ]]; then
+    fail "$name does not link into $vendor (resolved ${real:-<missing>})"
     return
   fi
-  case "$real" in
-    "$vendor" | "$vendor"/*) ;;
-    *)
-      fail "$name does not link into $vendor (resolved $real)"
-      return
-      ;;
-  esac
   if "$resolved" --version >/dev/null 2>&1; then
     pass "$name is the official copy in ~/.local/bin"
   else

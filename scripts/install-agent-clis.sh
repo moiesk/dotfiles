@@ -37,24 +37,15 @@ move_regular_aside() {
   fi
 }
 
-# True when the command is a symlink whose final target sits under root.
+# True when path's canonical target sits in root. /bin/realpath is on sudo's
+# secure_path, so the other account's handoff resolves links without a user PATH.
 resolves_under() {
-  local path="$1" root="$2" next="" dir="" seen=0
-  [[ -L "$path" && -d "$root" ]] || return 1
-  while [[ -L "$path" && "$seen" -lt 16 ]]; do
-    next="$(readlink "$path")" || return 1
-    if [[ "$next" != /* ]]; then
-      dir="$(cd "$(dirname "$path")" && pwd -P)" || return 1
-      next="$dir/$next"
-    fi
-    path="$next"
-    seen=$((seen + 1))
-  done
-  [[ -e "$path" ]] || return 1
-  dir="$(cd "$(dirname "$path")" && pwd -P)" || return 1
-  root="$(cd "$root" && pwd -P)" || return 1
-  path="$dir/$(basename "$path")"
-  [[ "$path" == "$root" || "$path" == "$root"/* ]]
+  local path="$1" root="$2" real="" real_root=""
+  [[ -e "$path" || -L "$path" ]] || return 1
+  [[ -d "$root" ]] || return 1
+  real="$(/bin/realpath -q "$path")" || return 1
+  real_root="$(/bin/realpath -q "$root")" || return 1
+  [[ "$real" == "$real_root" || "$real" == "$real_root"/* ]]
 }
 
 download() {

@@ -93,7 +93,9 @@ export BREW_LIST="" NIX_CASKS=$'ghostty\nrex-app' NIX_USERS="admin agent" INSTAL
 if ! run_retire; then
   fail "empty cask list should succeed"
 fi
-if grep -q 'install \|uninstall' "$TEST_DIR/order.log"; then
+if grep -q '^install$' "$TEST_DIR/order.log" \
+  || grep -q '^sudo ' "$TEST_DIR/order.log" \
+  || grep -q 'uninstall' "$TEST_DIR/order.log"; then
   fail "empty cask list ran an install or uninstall"
 fi
 
@@ -103,7 +105,9 @@ export BREW_LIST=$'claude-code\ncodex\ngrok-build' NIX_CASKS=$'claude-code\ncode
 if ! run_retire; then
   fail "declared casks should be left installed"
 fi
-if grep -q 'install \|uninstall' "$TEST_DIR/order.log"; then
+if grep -q '^install$' "$TEST_DIR/order.log" \
+  || grep -q '^sudo ' "$TEST_DIR/order.log" \
+  || grep -q 'uninstall' "$TEST_DIR/order.log"; then
   fail "declared casks were installed or uninstalled"
 fi
 
