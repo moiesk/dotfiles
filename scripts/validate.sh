@@ -220,9 +220,10 @@ done
 if command -v nix >/dev/null 2>&1; then
   nix flake check "$DOTFILES_DIR" --no-build
 
-  # These four come from their vendors' installers on every host. The retire
-  # step leaves a declared cask alone, so a declaration would bring back
-  # Homebrew's copy, and dropping it later could zap the CLI's settings.
+  # No host takes these four from Homebrew. The vendors' installers supply
+  # them, Antigravity CLI on the laptop only. The retire step leaves a declared
+  # cask alone, so a declaration would bring back Homebrew's copy, and dropping
+  # it later could zap the CLI's settings.
   declared_packages="$(nix eval --raw "$DOTFILES_DIR#darwinConfigurations" --apply '
     hosts: builtins.concatStringsSep "\n" (builtins.concatMap
       (host: map
@@ -231,7 +232,7 @@ if command -v nix >/dev/null 2>&1; then
       (builtins.attrNames hosts))')"
   if printf '%s\n' "$declared_packages" \
     | grep -E ' (claude-code|codex|grok-build|antigravity-cli)(@.*)?$' >&2; then
-    printf '%s\n' 'error: these hosts declare an agent CLI from Homebrew; scripts/install-agent-clis.sh installs it instead' >&2
+    printf '%s\n' 'error: these hosts declare an agent CLI from Homebrew; remove it, because scripts/install-agent-clis.sh installs the official copies (Antigravity CLI on the laptop only)' >&2
     exit 1
   fi
 else

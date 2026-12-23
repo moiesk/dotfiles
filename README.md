@@ -274,7 +274,7 @@ run `./rebuild.sh` once after it.
 | `scripts/update-homebrew.sh` | Replaces `brew update` for bootstrap and rebuild: resolves the latest brew-src revision for `--override-input`, then refreshes taps and formula/cask data |
 | `scripts/post-switch.sh` | Pinned agents/tools, official agent CLIs, plus mise runtime installation |
 | `scripts/install-agent-clis.sh` | Per-account official Claude Code, Codex and Grok install or update, plus Antigravity CLI on the laptop |
-| `scripts/retire-harness-casks.sh` | Removes those Homebrew casks without `--zap` after the official copies are installed |
+| `scripts/retire-harness-casks.sh` | Removes those Homebrew casks without `--zap` after installing the host's official copies; on the mini, a stray Antigravity CLI cask is only removed |
 | `scripts/nix-gc.sh` | Interval-gated Nix garbage collection after a successful switch |
 | `scripts/doctor.sh` | Read-only outcome checks, plus server checks on the mini |
 | `scripts/host.sh` | Prints this machine's flake host |
