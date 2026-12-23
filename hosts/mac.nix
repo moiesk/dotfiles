@@ -40,9 +40,6 @@
     casks = [
       "nikitabobko/tap/aerospace"
       "anki"
-      # Antigravity CLI, Google's terminal coding agent. The cask installs `agy`
-      # with its self-updater disabled so Homebrew owns upgrades.
-      "antigravity-cli"
       "basecamp/tap/basecamp-cli"
       "font-fira-code"
       {

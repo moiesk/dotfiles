@@ -121,7 +121,7 @@ if ! uv tool list | rg -q '^interrogate v1\.7\.0$'; then
   uv tool install --force interrogate==1.7.0
 fi
 
-say "installing official Claude Code, Codex and Grok"
+say "installing official agent CLIs"
 "$DOTFILES_DIR/scripts/install-agent-clis.sh"
 
 # The no-mistakes daemon takes its PATH from a login-shell probe at startup, so

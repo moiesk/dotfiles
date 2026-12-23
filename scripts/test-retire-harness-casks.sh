@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
-# Stand-in for scripts/retire-harness-casks.sh. No real brew and no installer.
+# Order and failure cases of scripts/retire-harness-casks.sh, with stand-ins for
+# brew, nix, sudo and the installer. Intent, from the owner's requests of
+# 2026-12-21 and 2026-12-23: replace the Homebrew copies of Claude Code, Codex,
+# Grok and Antigravity CLI with official ones, and keep their settings, which a
+# zap would delete.
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -57,7 +61,9 @@ cat >"$TEST_DIR/sudo" <<'EOF'
 #!/usr/bin/env bash
 printf 'sudo %s\n' "$*" >>"${ORDER_LOG:?}"
 if [[ "$1" == "launchctl" && "$2" == "asuser" && "$4" == "sudo" && "$5" == "-u" ]]; then
-  exec "${@: -1}"
+  # Like the real sudo, do not pass the caller's variables on.
+  shift 7
+  exec env -u DOTFILES_HOST "$@"
 fi
 printf 'unexpected sudo: %s\n' "$*" >&2
 exit 1
@@ -65,7 +71,7 @@ EOF
 
 cat >"$TEST_DIR/install-agent-clis.sh" <<'EOF'
 #!/usr/bin/env bash
-printf 'install\n' >>"${ORDER_LOG:?}"
+printf 'install on %s\n' "${DOTFILES_HOST:-no host}" >>"${ORDER_LOG:?}"
 exit "${INSTALL_STATUS:-0}"
 EOF
 
@@ -78,6 +84,7 @@ fail() {
 
 run_retire() {
   PATH="$TEST_DIR:$PATH" \
+    DOTFILES_HOST=mini \
     DOTFILES_INSTALL_AGENT_CLIS="$TEST_DIR/install-agent-clis.sh" \
     ORDER_LOG="$TEST_DIR/order.log" \
     "$RETIRE"
@@ -93,7 +100,7 @@ export BREW_LIST="" NIX_CASKS=$'ghostty\nrex-app' NIX_USERS="admin agent" INSTAL
 if ! run_retire; then
   fail "empty cask list should succeed"
 fi
-if grep -q '^install$' "$TEST_DIR/order.log" \
+if grep -q '^install on ' "$TEST_DIR/order.log" \
   || grep -q '^sudo ' "$TEST_DIR/order.log" \
   || grep -q 'uninstall' "$TEST_DIR/order.log"; then
   fail "empty cask list ran an install or uninstall"
@@ -101,11 +108,11 @@ fi
 
 # Installed but still declared: do nothing.
 reset_logs
-export BREW_LIST=$'claude-code\ncodex\ngrok-build' NIX_CASKS=$'claude-code\ncodex\ngrok-build\nghostty'
+export BREW_LIST=$'claude-code\ncodex\ngrok-build\nantigravity-cli' NIX_CASKS=$'claude-code\ncodex\ngrok-build\nantigravity-cli\nghostty'
 if ! run_retire; then
   fail "declared casks should be left installed"
 fi
-if grep -q '^install$' "$TEST_DIR/order.log" \
+if grep -q '^install on ' "$TEST_DIR/order.log" \
   || grep -q '^sudo ' "$TEST_DIR/order.log" \
   || grep -q 'uninstall' "$TEST_DIR/order.log"; then
   fail "declared casks were installed or uninstalled"
@@ -113,11 +120,11 @@ fi
 
 # Installed and undeclared: every account, then uninstall, never --zap.
 reset_logs
-export BREW_LIST=$'claude-code\ncodex\ngrok-build\nghostty' NIX_CASKS=$'ghostty\nrex-app' INSTALL_STATUS=0
+export BREW_LIST=$'claude-code\ncodex\ngrok-build\nantigravity-cli\nghostty' NIX_CASKS=$'ghostty\nrex-app' INSTALL_STATUS=0
 if ! run_retire; then
   fail "retire of undeclared casks should succeed"
 fi
-expected=$'brew list --cask\ninstall\nsudo launchctl asuser 502 sudo -u agent -H '"$TEST_DIR/install-agent-clis.sh"$'\ninstall\nbrew uninstall --cask claude-code\nbrew uninstall --cask codex\nbrew uninstall --cask grok-build'
+expected=$'brew list --cask\ninstall on mini\nsudo launchctl asuser 502 sudo -u agent -H /usr/bin/env DOTFILES_HOST=mini '"$TEST_DIR/install-agent-clis.sh"$'\ninstall on mini\nbrew uninstall --cask claude-code\nbrew uninstall --cask codex\nbrew uninstall --cask grok-build\nbrew uninstall --cask antigravity-cli'
 actual="$(cat "$TEST_DIR/order.log")"
 [[ "$actual" == "$expected" ]] || fail "order was: $actual"
 if grep -q -- '--zap' "$TEST_DIR/order.log"; then
@@ -135,7 +142,7 @@ set -e
 if grep -q 'uninstall' "$TEST_DIR/order.log"; then
   fail "uninstall ran after a failed install"
 fi
-[[ "$(grep -c '^install$' "$TEST_DIR/order.log")" -eq 1 ]] || fail "a failed install should not continue to the next account"
+[[ "$(grep -c '^install on ' "$TEST_DIR/order.log")" -eq 1 ]] || fail "a failed install should not continue to the next account"
 
 # Only the undeclared installed cask is removed.
 reset_logs

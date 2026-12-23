@@ -81,7 +81,8 @@ for install_script in bootstrap.sh rebuild.sh scripts/*.sh; do
   [[ "$install_script" == "scripts/validate.sh" ]] && continue
   # Pi is a deliberately rolling first-party harness (decisions #34/#36): its
   # single sanctioned `@latest` install in post-switch.sh is exempt. Claude
-  # Code, Codex and Grok roll through their official installers instead.
+  # Code, Codex, Grok and Antigravity CLI roll through their official installers
+  # instead.
   # Every other agent tool must still use an exact version and a locked local install.
   if rg -n '@latest|npm install[^#]*--global|bun add[^#]*--global' \
     "$install_script" | rg -v '@earendil-works/pi-coding-agent@latest'; then
@@ -217,6 +218,20 @@ done
 
 if command -v nix >/dev/null 2>&1; then
   nix flake check "$DOTFILES_DIR" --no-build
+
+  # Owner ruling, 2026-12-23: Claude Code, Codex, Grok and Antigravity CLI come
+  # from their official installers, never from Homebrew, on every host.
+  declared_packages="$(nix eval --raw "$DOTFILES_DIR#darwinConfigurations" --apply '
+    hosts: builtins.concatStringsSep "\n" (builtins.concatMap
+      (host: map
+        (package: "${host} ${baseNameOf (package.name or package)}")
+        (with hosts.${host}.config.homebrew; casks ++ brews))
+      (builtins.attrNames hosts))')"
+  if printf '%s\n' "$declared_packages" \
+    | grep -E ' (claude-code|codex|grok-build|antigravity-cli)(@.*)?$' >&2; then
+    printf '%s\n' 'error: these hosts declare an agent CLI from Homebrew; scripts/install-agent-clis.sh installs it instead' >&2
+    exit 1
+  fi
 else
   printf '%s\n' 'warning: Nix is not installed; skipped flake evaluation' >&2
 fi

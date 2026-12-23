@@ -31,7 +31,8 @@ if [[ "$FIRSTMATE" == true ]]; then
   agent_helpers+=(quota-axi tasks-axi)
   skill_names+=(quota-axi tasks-axi)
 fi
-# Commands from the laptop-only Homebrew list in hosts/mac.nix.
+# Laptop-only commands: agy from scripts/install-agent-clis.sh, the rest from
+# the Homebrew list in hosts/mac.nix.
 if [[ "$HOST" == "mac" ]]; then
   command_names+=(agy omp octomon herdr)
 fi
@@ -69,7 +70,18 @@ check_official_cli claude "$HOME/.local/share/claude"
 check_official_cli codex "$HOME/.codex/packages/standalone"
 check_official_cli grok "$HOME/.grok"
 
-for leftover in claude codex grok agent; do
+if [[ "$HOST" == "mac" ]]; then
+  agy_path="$(command -v agy 2>/dev/null || true)"
+  if [[ "$agy_path" != "$HOME/.local/bin/agy" ]]; then
+    fail "agy resolves to ${agy_path:-<missing>}, expected $HOME/.local/bin/agy"
+  elif "$DOTFILES_DIR/scripts/check-official-agy.sh" "$agy_path"; then
+    pass "agy is the official copy in ~/.local/bin"
+  else
+    fail "agy in ~/.local/bin is not signed by Google"
+  fi
+fi
+
+for leftover in claude codex grok agent agy; do
   if [[ -e "/opt/homebrew/bin/$leftover" || -L "/opt/homebrew/bin/$leftover" ]]; then
     fail "$leftover is still in /opt/homebrew/bin"
   else

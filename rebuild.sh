@@ -11,9 +11,10 @@ usage: rebuild.sh [--yes] [--help]
 Reapply the nix-darwin configuration with darwin-rebuild switch.
 
 Before that preview, scripts/retire-harness-casks.sh installs official
-Claude Code, Codex and Grok copies and uninstalls those casks without --zap
-when they are installed but no longer declared. The claude-code zap would
-delete ~/.claude.json, so this runs even when --yes skips the preview.
+Claude Code, Codex, Grok and Antigravity CLI copies and uninstalls those casks
+without --zap when they are installed but no longer declared. Zapping them would
+delete ~/.claude.json and ~/.gemini/antigravity-cli, so this runs even when
+--yes skips the preview.
 
 Before switching, the strict Homebrew cleanup (cleanup = "zap") is previewed via
 scripts/homebrew-preflight.sh, which lists undeclared formulae, casks, and taps

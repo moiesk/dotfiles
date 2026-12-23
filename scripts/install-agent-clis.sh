@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Install or update Claude Code, Codex and Grok for the account that runs this.
+# Install or update Claude Code, Codex and Grok, and on the laptop Antigravity
+# CLI, for the account that runs this.
 # Each vendor installer writes under $HOME. The restricted PATH keeps it from
 # finding a Homebrew copy and from appending a PATH block to a shell file:
-# those installers edit a startup file only when ~/.local/bin is off PATH or
-# another copy is found.
+# the first three edit a startup file only when ~/.local/bin is off PATH or
+# another copy is found. Antigravity's always edits one; see below.
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -18,6 +19,7 @@ INSTALLER_PATH="$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 COMPLETIONS="$HOME/.local/share/zsh/site-functions"
 SETTINGS="$DOTFILES_DIR/home/.claude/settings.portable.json"
 
+HOST="$("$DOTFILES_DIR/scripts/host.sh")"
 channel="$(sed -nE 's/^[[:space:]]*"autoUpdatesChannel"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' "$SETTINGS")"
 [[ -n "$channel" ]] || die "autoUpdatesChannel is missing from home/.claude/settings.portable.json"
 [[ "$channel" =~ ^(stable|latest|[0-9]+\.[0-9]+\.[0-9]+(-[^[:space:]]+)?)$ ]] || die "unsupported Claude channel: $channel"
@@ -86,6 +88,27 @@ else
   say "installing Grok"
   download "https://x.ai/cli/unified/install.sh" "$tmp/grok-install.sh"
   PATH="$INSTALLER_PATH" bash "$tmp/grok-install.sh"
+fi
+
+if [[ "$HOST" == "mac" ]]; then
+  agy="$HOME/.local/bin/agy"
+  if "$DOTFILES_DIR/scripts/check-official-agy.sh" "$agy"; then
+    say "updating Antigravity CLI"
+    PATH="$INSTALLER_PATH" "$agy" update
+  else
+    move_regular_aside agy
+    say "installing Antigravity CLI"
+    download "https://antigravity.google/cli/install.sh" "$tmp/agy-install.sh"
+    # The installer ends by adding PATH lines to ~/.zshrc and ~/.zprofile, even
+    # with ~/.local/bin on PATH, and it rejects the --skip-path flag Google
+    # documents. A throwaway HOME keeps it off the real files, and makes its
+    # success message name a temporary path.
+    mkdir "$tmp/agy-home"
+    HOME="$tmp/agy-home" PATH="$INSTALLER_PATH" \
+      bash "$tmp/agy-install.sh" --dir "${agy%/*}"
+  fi
+  "$DOTFILES_DIR/scripts/check-official-agy.sh" "$agy" || die "$agy is not signed by Google"
+  say "Antigravity CLI is at $agy"
 fi
 
 mkdir -p "$COMPLETIONS"
