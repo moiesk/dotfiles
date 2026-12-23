@@ -1,4 +1,11 @@
 {
   "schema_version": 1,
-  "blocked": []
+  "blocked": [
+    {
+      "dependency": "gh-axi",
+      "blocked_version": "0.1.54",
+      "pinned_fallback": "0.1.53",
+      "reason": "Accepts GitHub CLI's -f and -F spellings, but without an explicit method it still sends the request as GET, so a copied command can place intended request-body values in the URL. Outside the captain's approval of updates without new risk; held until upstream defaults these to a write method or the spellings are removed."
+    }
+  ]
 }
