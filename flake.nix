@@ -31,11 +31,6 @@
       flake = false;
     };
 
-    matt-pocock-skills = {
-      url = "github:mattpocock/skills/v1.3.1";
-      flake = false;
-    };
-
     chrome-devtools-axi = {
       url = "github:kunchenguid/chrome-devtools-axi/chrome-devtools-axi-v0.1.46";
       flake = false;

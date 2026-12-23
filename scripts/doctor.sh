@@ -25,7 +25,7 @@ fi
 
 command_names=(nix brew git gh codex claude grok pi omlx nvim starship fzf mise uv bun vips gh-axi chrome-devtools-axi lavish-axi no-mistakes)
 agent_helpers=(gh-axi chrome-devtools-axi lavish-axi)
-skill_names=(setup-matt-pocock-skills chrome-devtools-axi gh-axi lavish-axi)
+skill_names=(chrome-devtools-axi gh-axi lavish-axi)
 if [[ "$FIRSTMATE" == true ]]; then
   command_names+=(quota-axi tasks-axi treehouse)
   agent_helpers+=(quota-axi tasks-axi)

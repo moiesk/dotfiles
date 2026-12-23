@@ -6,10 +6,6 @@
 
 Issues and PRDs live as GitHub issues in this repo (`gh` CLI). See `docs/agents/issue-tracker.md`.
 
-### Triage labels
-
-Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
-
 ### Trust inventory
 
 `TRUST.md` at the repo root tiers the third-party upstream inventory by

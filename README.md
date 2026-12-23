@@ -10,7 +10,7 @@ One repository manages:
   tools and portable settings
 - Ghostty, Herdr, zsh, Starship, fzf, mise, and Neovim/LazyVim
 - Portable CLI tools with Nix, plus native and tap-specific tools with Homebrew
-- Matt Pocock's agent skills plus no-mistakes and Lavish
+- no-mistakes and Lavish
 - Firstmate, Treehouse, `quota-axi`, and `tasks-axi` on the mini only
 - Dock auto-hide, automatic light/dark appearance, and Finder tabs
 
@@ -91,7 +91,7 @@ on every rebuild by `scripts/post-switch.sh`, with the doctor confirming it
 is present. The
 [first-party harness policy](TRUST.md)
 and third-party trust decisions, including oMLX's rolling Tier C exception and the pinned
-`kunchenguid` and `mattpocock` tools, are documented in `TRUST.md`.
+`kunchenguid` tools, are documented in `TRUST.md`.
 
 ## Daily use
 
@@ -330,13 +330,8 @@ Go findings, including
 module-only findings outside a reachable call path, fail unless they have a
 scoped, expiring entry in `security/go-vulnerability-exceptions.json`.
 
-Matt Pocock's engineering, productivity,
-and misc skills plus every installable skill bundled with the pinned
-npm agent tools are pinned as flake inputs, exposed from
-`~/.agents/skills`, and linked into Claude and Pi. Deprecated and in-progress
-Matt Pocock skills are deliberately excluded. The `matt-pocock-skills` input is
-pinned to a tagged release in `flake.nix`; new skills in an included category are
-discovered automatically after bumping that tag in a reviewed `flake.nix` edit.
+Every installable skill bundled with the pinned npm agent tools is pinned as a
+flake input, exposed from `~/.agents/skills`, and linked into Claude and Pi.
 The package skills use their npm package names: `chrome-devtools-axi`, `gh-axi`,
 `lavish-axi`, and, on the mini only, `quota-axi` and `tasks-axi`. Pi's
 example-only dynamic-resources skill is deliberately excluded.
@@ -345,8 +340,8 @@ Firstmate is different: it is an agent distro whose clone contains mutable
 configuration and state. Only the mini installs it. Bootstrap there creates
 `~/firstmate` once, then leaves that
 clone under Firstmate's own update workflow instead of replacing it on every
-rebuild. Per-project setup remains explicit: run `/setup-matt-pocock-skills` to
-configure Matt's workflow and `no-mistakes init` to add a validation gate.
+rebuild. Per-project setup remains explicit: run `no-mistakes init` to add a
+validation gate.
 
 ### Firstmate dependency-floor preflight
 
