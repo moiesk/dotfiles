@@ -50,8 +50,11 @@ resolves_under() {
   [[ "$real" == "$real_root" || "$real" == "$real_root"/* ]]
 }
 
+# Apple's curl 8.14.1 exits 0 after a failed or cut-off download when --retry is
+# set but the error is not one it retries, and half an installer would then run.
+# --retry-all-errors keeps the real exit code.
 download() {
-  curl --proto '=https' --tlsv1.2 -fsSL --retry 2 -o "$2" "$1"
+  curl --proto '=https' --tlsv1.2 -fsSL --retry 2 --retry-all-errors -o "$2" "$1"
 }
 
 tmp="$(mktemp -d)"
