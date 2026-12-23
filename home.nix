@@ -103,18 +103,6 @@ let
       "-X github.com/kunchenguid/no-mistakes/internal/buildinfo.Version=v${noMistakesVersion}"
     ];
   };
-  mattSkillGroups = [ "engineering" "productivity" "misc" ];
-  mattSkillPathsForGroup = group:
-    let
-      groupRoot = "${inputs.matt-pocock-skills}/skills/${group}";
-      entries = builtins.readDir groupRoot;
-      skillNames = builtins.filter (name:
-        entries.${name} == "directory" &&
-        builtins.pathExists "${groupRoot}/${name}/SKILL.md"
-      ) (builtins.attrNames entries);
-    in
-    map (name: "${group}/${name}") skillNames;
-  mattSkillPaths = pkgs.lib.concatMap mattSkillPathsForGroup mattSkillGroups;
   packageSkill = name: source: {
     inherit name source;
   };
@@ -124,10 +112,7 @@ let
     substituteInPlace "$out/SKILL.md" \
       --replace-fail "name: ${declaredName}" "name: ${name}"
   '');
-  managedSkills = map (path: {
-    name = builtins.baseNameOf path;
-    source = "${inputs.matt-pocock-skills}/skills/${path}";
-  }) mattSkillPaths ++ [
+  managedSkills = [
     (packageSkill "chrome-devtools-axi" "${inputs.chrome-devtools-axi}/skills/chrome-devtools-axi")
     (packageSkill "gh-axi" "${inputs.gh-axi}/skills/gh-axi")
     (renamedPackageSkill "lavish-axi" "lavish" "${inputs.lavish-axi}/skills/lavish")

@@ -88,23 +88,6 @@
         "type": "github"
       }
     },
-    "matt-pocock-skills": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1791118085,
-        "narHash": "sha256-/mAmj7QFdyOWhLmy3Rt2/Hfsh5qwirTRax7hmQffFdo=",
-        "owner": "mattpocock",
-        "repo": "skills",
-        "rev": "24fe0ef7737efae15c87225755e9f6f5965e4888",
-        "type": "github"
-      },
-      "original": {
-        "owner": "mattpocock",
-        "ref": "v1.3.1",
-        "repo": "skills",
-        "type": "github"
-      }
-    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -203,7 +186,6 @@
         "gh-axi": "gh-axi",
         "home-manager": "home-manager",
         "lavish-axi": "lavish-axi",
-        "matt-pocock-skills": "matt-pocock-skills",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs",
