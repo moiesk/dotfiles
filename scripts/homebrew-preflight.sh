@@ -9,21 +9,23 @@ export HOMEBREW_NO_AUTO_UPDATE=1
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 
-if ! command -v brew >/dev/null 2>&1; then
-  printf '%s\n' "-- Homebrew is not installed yet; there is no existing inventory to remove."
-  exit 0
-fi
-
 command -v nix >/dev/null 2>&1 || {
   printf '%s\n' "error: nix is required for the Homebrew preflight" >&2
   exit 1
 }
+
+HOST="$("$DOTFILES_DIR/scripts/host.sh")"
+brew="$("$DOTFILES_DIR/scripts/homebrew-bin.sh" "$HOST")"
+if [[ -z "$brew" ]]; then
+  printf '%s\n' "-- Homebrew is not installed yet; there is no existing inventory to remove."
+  exit 0
+fi
+
 command -v jq >/dev/null 2>&1 || {
   printf '%s\n' "error: jq is required for the Homebrew preflight" >&2
   exit 1
 }
 
-HOST="$("$DOTFILES_DIR/scripts/host.sh")"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
@@ -37,13 +39,13 @@ nix eval --json "$DOTFILES_DIR#darwinConfigurations.$HOST.config.homebrew.taps" 
   | jq -r '.[] | if type == "string" then . else .name end' \
   | sort -u > "$TMP_DIR/declared-taps"
 
-brew bundle dump --force --file="$TMP_DIR/current.Brewfile"
+"$brew" bundle dump --force --file="$TMP_DIR/current.Brewfile"
 # Use `brew leaves` rather than the Brewfile's full formula list: zap only
 # removes top-level formulae, never dependencies of declared casks/brews (e.g.
 # gnupg for the gpgfrontend cask). Comparing the full installed closure
 # would flag those cask dependencies as "undeclared"
 # forever, since zap keeps them and they can never be removed.
-brew leaves 2>/dev/null | sed -E 's#^.*/##' | sort -u > "$TMP_DIR/installed-formulae"
+"$brew" leaves 2>/dev/null | sed -E 's#^.*/##' | sort -u > "$TMP_DIR/installed-formulae"
 sed -nE 's/^cask "([^"]+)".*/\1/p' "$TMP_DIR/current.Brewfile" | sed -E 's#^.*/##' | sort -u > "$TMP_DIR/installed-casks"
 sed -nE 's/^tap "([^"]+)".*/\1/p' "$TMP_DIR/current.Brewfile" | sort -u > "$TMP_DIR/installed-taps"
 

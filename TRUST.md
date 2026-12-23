@@ -64,10 +64,10 @@ not pinned**. They roll to the latest published release, with **no pin and no
 cooldown** (decisions #34/#36, the OMP adoption decision, the Grok Build
 adoption decision, and the Antigravity CLI adoption decision).
 
-Claude Code, Codex and Grok Build are installed per account by
-`scripts/install-agent-clis.sh`, which `scripts/post-switch.sh` runs on every
-rebuild. Each copy also updates itself between rebuilds. Their sources and
-checks:
+Claude Code, Codex and Grok Build, and on the laptop the Antigravity CLI, are
+installed per account by `scripts/install-agent-clis.sh`, which
+`scripts/post-switch.sh` runs on every rebuild. Each copy also updates itself
+between rebuilds. Their sources and checks:
 
 - Claude Code: `https://claude.ai/install.sh` downloads from
   `downloads.claude.ai` and checks a manifest SHA-256. The tracked channel is
@@ -78,9 +78,17 @@ checks:
   `x.ai/cli/unified`, falls back to Google Cloud Storage, and checks a
   `.sha256` file. The installer also links `gork`, `agent-host` and
   `cursor-agent` where that name is free.
+- Antigravity CLI: `https://antigravity.google/cli/install.sh` reads a release
+  manifest from Google's updater service on Cloud Run
+  (`antigravity-cli-auto-updater-974169037036.us-central1.run.app`), downloads
+  from `storage.googleapis.com/antigravity-public`, and checks the manifest's
+  SHA-512. `scripts/check-official-agy.sh` then checks the signing identity
+  Google gives its Antigravity CLI before the binary replaces anything. The
+  installer runs with a throwaway home folder, because it otherwise edits shell
+  startup files.
 
-The Antigravity CLI remains the `antigravity-cli` Homebrew cask. OMP remains
-the formula from [`can1357/homebrew-tap`](https://github.com/can1357/homebrew-tap).
+OMP remains the formula from
+[`can1357/homebrew-tap`](https://github.com/can1357/homebrew-tap).
 Pi remains the npm runtime (`@earendil-works/pi-coding-agent`). All of these
 are **absent from the third-party inventory below** — they carry no rows.
 
@@ -105,16 +113,11 @@ for what this repository manages.
 
 `antigravity-cli` is Google's Antigravity terminal coding agent
 ([`antigravity.google`](https://antigravity.google/product/antigravity-cli)),
-installed as `agy`. Google's own install documentation offers only a
-`curl | bash` script; this repo instead uses the official
-[homebrew-cask](https://github.com/Homebrew/homebrew-cask/blob/HEAD/Casks/a/antigravity-cli.rb)
-entry, which downloads a per-version binary from Google's
-`storage.googleapis.com/antigravity-public` bucket under a checksum recorded in
-the cask and wraps it so `agy`'s own self-updater is disabled and Homebrew owns
-upgrades. As a full coding agent it has the same reach as the others in this
-group: it runs as the local user, reads and writes the working tree, executes
-commands, and holds Google account credentials in the macOS Keychain plus its
-own settings and state under `~/.gemini/antigravity-cli`.
+installed as `~/.local/bin/agy`. As a full coding agent it has the same reach as
+the others in this group: it runs as the local user, reads and writes the
+working tree, executes commands, and holds Google account credentials in the
+macOS Keychain plus its own settings and state under
+`~/.gemini/antigravity-cli`.
 
 The mini host (`hosts/mini.nix`) also installs two Anthropic desktop apps from
 official homebrew-cask entries that download from `downloads.claude.ai`:

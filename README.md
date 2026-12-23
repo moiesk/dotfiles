@@ -36,9 +36,9 @@ cd dotfiles
 2. Selects the host and links the checkout to `~/.dotfiles`.
 3. Checks the configured username and offers to update it.
 4. Evaluates the locked flake without applying it.
-5. Replaces any installed Claude Code, Codex and Grok casks with official copies, then shows Homebrew items that strict cleanup would remove.
+5. Replaces any installed Claude Code, Codex and Grok casks, and on the laptop the Antigravity CLI cask, with official copies, then shows Homebrew items that strict cleanup would remove.
 6. Applies the first nix-darwin/Home Manager build.
-7. Installs user-scoped agent tools, including official Claude Code, Codex and Grok for this account, and runs the doctor.
+7. Installs user-scoped agent tools, including official Claude Code, Codex and Grok for this account (and Antigravity CLI on the laptop), and runs the doctor.
 
 Open a new terminal after it finishes. Applications still require their normal
 interactive sign-ins; credentials and sessions are deliberately not stored
@@ -49,9 +49,12 @@ here.
 `homebrew.onActivation.cleanup = "zap"` is intentional. On every rebuild,
 Homebrew removes formulae, casks, and taps that are not declared in
 `homebrew.nix`. For casks, zap can also remove associated application files.
-Claude Code, Codex and Grok are an exception: `scripts/retire-harness-casks.sh`
-uninstalls those casks without `--zap` before the preview, after each account
-has an official copy, so cleanup cannot delete `~/.claude.json`.
+Claude Code, Codex, Grok and Antigravity CLI are an exception:
+`scripts/retire-harness-casks.sh` uninstalls those casks without `--zap` before
+the preview, so cleanup cannot delete `~/.claude.json` or
+`~/.gemini/antigravity-cli`. Each account first gets official copies of Claude
+Code, Codex and Grok, and on the laptop of Antigravity CLI. The mini has no
+Antigravity CLI, so there a stray cask is only removed.
 
 The first bootstrap is guarded: it prints the undeclared delta and requires the
 exact confirmation phrase `WIPE UNDECLARED`. Stop there and edit
@@ -79,13 +82,14 @@ through Sparkle.
 The final doctor check fails if any Homebrew formula or cask other than Rex is
 still outdated, or if Homebrew cannot load its package data to tell, as from
 the mini's `agent` account, which cannot write the admin's Homebrew lock folder.
-Claude Code, Codex and Grok Build are installed per account from their
-official installers by `scripts/post-switch.sh`. Each copy updates itself,
-and every rebuild runs that update too. `scripts/retire-harness-casks.sh`
-removes the old casks without `--zap` before Homebrew cleanup, including
+Claude Code, Codex and Grok Build, and on the laptop Antigravity CLI, are
+installed per account from their official installers by
+`scripts/post-switch.sh`. Each copy updates itself, and every rebuild runs that
+update too. `scripts/retire-harness-casks.sh` removes the old casks without `--zap` before Homebrew cleanup, including
 when `--yes` skips the preview, so dropping them cannot delete
-`~/.claude.json`. Antigravity CLI and other casks, and formula harnesses
-such as OMP, still upgrade through Homebrew. Pi
+`~/.claude.json` or `~/.gemini/antigravity-cli`. `scripts/validate.sh` fails if
+a host declares any of the four from Homebrew again. Other casks, and formula
+harnesses such as OMP, still upgrade through Homebrew. Pi
 (`@earendil-works/pi-coding-agent`) is installed from its latest npm release
 on every rebuild by `scripts/post-switch.sh`, with the doctor confirming it
 is present. The
@@ -124,9 +128,10 @@ Portable command-line tools are normally declared in `home.packages` and pinned
 by the flake lock. Homebrew owns macOS app bundles, fonts, native tools, and
 tools whose chosen distribution is a dedicated tap. OMP is intentionally a
 rolling first-party harness formula; oMLX and Octomon are distributed from
-their own taps. Claude Code, Codex and Grok Build are not Homebrew casks and
-not Nix packages: each account gets its own copy from the vendor installer,
-installed by `scripts/install-agent-clis.sh`. The Homebrew list otherwise contains
+their own taps. Claude Code, Codex, Grok Build and Antigravity CLI are not
+Homebrew casks and not Nix packages: each account gets its own copy from the
+vendor installer, installed by `scripts/install-agent-clis.sh` (Antigravity CLI
+on the laptop only). The Homebrew list otherwise contains
 direct installs; `rust` is the one retained build dependency because oMLX needs
 it and the strict preflight treats installed build-only leaves as undeclared
 unless they are explicit.
@@ -267,12 +272,13 @@ run `./rebuild.sh` once after it.
 | `rebuild.sh` | Normal apply workflow |
 | `scripts/homebrew-preflight.sh` | Destructive cleanup preview for bootstrap and rebuild |
 | `scripts/update-homebrew.sh` | Replaces `brew update` for bootstrap and rebuild: resolves the latest brew-src revision for `--override-input`, then refreshes taps and formula/cask data |
-| `scripts/post-switch.sh` | Pinned agents/tools, official Claude Code, Codex and Grok, plus mise runtime installation |
-| `scripts/install-agent-clis.sh` | Per-account official Claude Code, Codex and Grok install or update |
-| `scripts/retire-harness-casks.sh` | Removes those Homebrew casks without `--zap` after the official copies are installed |
+| `scripts/post-switch.sh` | Pinned agents/tools, official agent CLIs, plus mise runtime installation |
+| `scripts/install-agent-clis.sh` | Per-account official Claude Code, Codex and Grok install or update, plus Antigravity CLI on the laptop |
+| `scripts/retire-harness-casks.sh` | Removes those Homebrew casks without `--zap` after installing the host's official copies; on the mini, a stray Antigravity CLI cask is only removed |
 | `scripts/nix-gc.sh` | Interval-gated Nix garbage collection after a successful switch |
 | `scripts/doctor.sh` | Read-only outcome checks, plus server checks on the mini |
 | `scripts/host.sh` | Prints this machine's flake host |
+| `scripts/homebrew-bin.sh` | Prints the brew whose packages activation cleans up |
 | `scripts/check-secrets.sh` | Repository credential guard |
 
 ## Agent instructions
