@@ -104,10 +104,12 @@ if [[ "$HOST" == "mac" ]]; then
     # The installer ends by adding PATH lines to ~/.zshrc and ~/.zprofile, even
     # with ~/.local/bin on PATH, and it rejects the --skip-path flag Google
     # documents. A throwaway HOME keeps it off the real files, and lets the
-    # download be checked before it replaces anything.
+    # download be checked before it replaces anything. Without that HOME's bin
+    # on PATH, it tells people to add the folder, deleted below, to their
+    # shell profile.
     mkdir "$tmp/agy-home"
-    HOME="$tmp/agy-home" PATH="$INSTALLER_PATH" bash "$tmp/agy-install.sh"
     staged="$tmp/agy-home/.local/bin/agy"
+    HOME="$tmp/agy-home" PATH="${staged%/*}:$INSTALLER_PATH" bash "$tmp/agy-install.sh"
     "$DOTFILES_DIR/scripts/check-official-agy.sh" "$staged" ||
       die "the Antigravity installer did not produce Google's signed CLI"
     if [[ -L "$agy" ]]; then

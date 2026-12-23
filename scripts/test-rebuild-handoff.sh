@@ -63,6 +63,7 @@ exit $ACTIVATED
 EOF
 
 # Each vendor's layout: three link into a vendor folder, Antigravity's is a file.
+# Like Google's installer, each asks for a profile edit when its bin is not on PATH.
 cat >"$STUBS/curl" <<'EOF'
 #!/usr/bin/env bash
 url="${@: -1}"
@@ -80,6 +81,10 @@ case "$url" in
   *) exit 6 ;;
 esac
 cat >"$out" <<INSTALLER
+case ":\$PATH:" in
+  *":\$HOME/.local/bin:"*) ;;
+  *) echo "add \$HOME/.local/bin to your shell profile" ;;
+esac
 mkdir -p "\$HOME/$vendor" "\$HOME/.local/bin"
 printf '#!/bin/sh\necho official $name\n' >"\$HOME/$vendor/$name"
 chmod +x "\$HOME/$vendor/$name"
@@ -160,6 +165,7 @@ for path_prefix in "" "$TEST_DIR/shadow:"; do
   [[ "$(cat "$TEST_HOME/log")" == "$expected" ]] || fail "$case_name: order was: $(cat "$TEST_HOME/log")"
   settings_kept || fail "$case_name: Antigravity settings were lost"
   [[ ! -L "$AGY" && "$("$AGY")" == "official agy" ]] || fail "$case_name: agy is not the standalone official copy"
+  ! grep -q 'to your shell profile' "$TEST_HOME/output" || fail "$case_name: an installer asked for a shell profile edit"
 
   # Without --yes, the preview reports what activation would remove.
   new_home
