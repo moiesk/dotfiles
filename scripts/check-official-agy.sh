@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Succeed when the given file is an Antigravity CLI binary signed by Google.
-# Google's installer copies the binary to ~/.local/bin/agy, so there is no link
-# into a vendor folder to tell the official copy from a hand-made one.
+# Succeed when the given path is Google's standalone Antigravity CLI. A link does
+# not count: it can lead into the Homebrew cask, whose removal would break it.
 set -euo pipefail
 
-# EQHXZ8M8AV is Google LLC's Apple Developer team.
-[[ -f "$1" ]] && /usr/bin/codesign --verify --strict \
-  -R='anchor apple generic and certificate leaf[subject.OU] = "EQHXZ8M8AV"' \
+# Google signs every Antigravity CLI release as "cli". EQHXZ8M8AV is Google LLC's
+# Apple Developer team, which also signs its other programs, such as Chrome.
+[[ -f "$1" && ! -L "$1" && -x "$1" ]] && /usr/bin/codesign --verify --strict \
+  -R='identifier "cli" and anchor apple generic and certificate leaf[subject.OU] = "EQHXZ8M8AV"' \
   "$1" 2>/dev/null

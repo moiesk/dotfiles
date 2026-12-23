@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Order and failure cases of scripts/retire-harness-casks.sh, with stand-ins for
-# brew, nix, sudo and the installer. Intent, from the owner's requests of
-# 2026-12-21 and 2026-12-23: replace the Homebrew copies of Claude Code, Codex,
-# Grok and Antigravity CLI with official ones, and keep their settings, which a
-# zap would delete.
+# brew, nix, sudo and the installer. Intent: replace the Homebrew copies of
+# Claude Code, Codex, Grok and Antigravity CLI with official ones, and keep
+# their settings, which a zap would delete.
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -11,7 +10,8 @@ RETIRE="$DOTFILES_DIR/scripts/retire-harness-casks.sh"
 TEST_DIR="$(mktemp -d)"
 trap 'rm -rf "$TEST_DIR"' EXIT
 
-cat >"$TEST_DIR/brew" <<'EOF'
+mkdir -p "$TEST_DIR/prefix/bin"
+cat >"$TEST_DIR/prefix/bin/brew" <<'EOF'
 #!/usr/bin/env bash
 printf 'brew %s\n' "$*" >>"${ORDER_LOG:?}"
 if [[ "$1" == "list" && "$2" == "--cask" ]]; then
@@ -27,6 +27,10 @@ EOF
 
 cat >"$TEST_DIR/nix" <<'EOF'
 #!/usr/bin/env bash
+if [[ "$*" == *"homebrew.prefix"* ]]; then
+  printf '%s' "${BREW_PREFIX:?}"
+  exit 0
+fi
 if [[ "$*" == *"homebrew.casks"* ]]; then
   printf '%s\n' "${NIX_CASKS:-}"
   exit 0
@@ -75,7 +79,7 @@ printf 'install on %s\n' "${DOTFILES_HOST:-no host}" >>"${ORDER_LOG:?}"
 exit "${INSTALL_STATUS:-0}"
 EOF
 
-chmod +x "$TEST_DIR/brew" "$TEST_DIR/nix" "$TEST_DIR/id" "$TEST_DIR/sudo" "$TEST_DIR/install-agent-clis.sh"
+chmod +x "$TEST_DIR/prefix/bin/brew" "$TEST_DIR/nix" "$TEST_DIR/id" "$TEST_DIR/sudo" "$TEST_DIR/install-agent-clis.sh"
 
 fail() {
   printf 'error: %s\n' "$*" >&2
@@ -85,6 +89,7 @@ fail() {
 run_retire() {
   PATH="$TEST_DIR:$PATH" \
     DOTFILES_HOST=mini \
+    BREW_PREFIX="$TEST_DIR/prefix" \
     DOTFILES_INSTALL_AGENT_CLIS="$TEST_DIR/install-agent-clis.sh" \
     ORDER_LOG="$TEST_DIR/order.log" \
     "$RETIRE"

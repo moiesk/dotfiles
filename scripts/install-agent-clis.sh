@@ -99,18 +99,26 @@ if [[ "$HOST" == "mac" ]]; then
     say "updating Antigravity CLI"
     PATH="$INSTALLER_PATH" "$agy" update
   else
-    move_regular_aside agy
     say "installing Antigravity CLI"
     download "https://antigravity.google/cli/install.sh" "$tmp/agy-install.sh"
     # The installer ends by adding PATH lines to ~/.zshrc and ~/.zprofile, even
     # with ~/.local/bin on PATH, and it rejects the --skip-path flag Google
-    # documents. A throwaway HOME keeps it off the real files, and makes its
-    # success message name a temporary path.
+    # documents. A throwaway HOME keeps it off the real files, and lets the
+    # download be checked before it replaces anything.
     mkdir "$tmp/agy-home"
-    HOME="$tmp/agy-home" PATH="$INSTALLER_PATH" \
-      bash "$tmp/agy-install.sh" --dir "${agy%/*}"
+    HOME="$tmp/agy-home" PATH="$INSTALLER_PATH" bash "$tmp/agy-install.sh"
+    staged="$tmp/agy-home/.local/bin/agy"
+    "$DOTFILES_DIR/scripts/check-official-agy.sh" "$staged" ||
+      die "the Antigravity installer did not produce Google's signed CLI"
+    if [[ -L "$agy" ]]; then
+      say "replacing the link $agy -> $(readlink "$agy")"
+      rm "$agy"
+    fi
+    move_regular_aside agy
+    mv "$staged" "$agy"
   fi
-  "$DOTFILES_DIR/scripts/check-official-agy.sh" "$agy" || die "$agy is not signed by Google"
+  "$DOTFILES_DIR/scripts/check-official-agy.sh" "$agy" ||
+    die "$agy is not Google's standalone Antigravity CLI"
   say "Antigravity CLI is at $agy"
 fi
 

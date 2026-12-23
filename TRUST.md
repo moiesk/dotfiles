@@ -66,8 +66,8 @@ adoption decision, and the Antigravity CLI adoption decision).
 
 Claude Code, Codex and Grok Build, and on the laptop the Antigravity CLI, are
 installed per account by `scripts/install-agent-clis.sh`, which
-`scripts/post-switch.sh` runs on every rebuild. Each copy also updates itself between rebuilds. Their sources and
-checks:
+`scripts/post-switch.sh` runs on every rebuild. Each copy also updates itself
+between rebuilds. Their sources and checks:
 
 - Claude Code: `https://claude.ai/install.sh` downloads from
   `downloads.claude.ai` and checks a manifest SHA-256. The tracked channel is
@@ -82,9 +82,10 @@ checks:
   manifest from Google's updater service on Cloud Run
   (`antigravity-cli-auto-updater-974169037036.us-central1.run.app`), downloads
   from `storage.googleapis.com/antigravity-public`, and checks the manifest's
-  SHA-512. `scripts/check-official-agy.sh` then checks that Google's Apple
-  Developer team signed the installed binary. The installer runs with a
-  throwaway home folder, because it otherwise edits shell startup files.
+  SHA-512. `scripts/check-official-agy.sh` then checks the signing identity
+  Google gives its Antigravity CLI before the binary replaces anything. The
+  installer runs with a throwaway home folder, because it otherwise edits shell
+  startup files.
 
 OMP remains the formula from
 [`can1357/homebrew-tap`](https://github.com/can1357/homebrew-tap).
@@ -114,8 +115,9 @@ for what this repository manages.
 ([`antigravity.google`](https://antigravity.google/product/antigravity-cli)),
 installed as `~/.local/bin/agy`. As a full coding agent it has the same reach as
 the others in this group: it runs as the local user, reads and writes the
-working tree, executes commands, and holds Google account credentials in the macOS Keychain plus its
-own settings and state under `~/.gemini/antigravity-cli`.
+working tree, executes commands, and holds Google account credentials in the
+macOS Keychain plus its own settings and state under
+`~/.gemini/antigravity-cli`.
 
 The mini host (`hosts/mini.nix`) also installs two Anthropic desktop apps from
 official homebrew-cask entries that download from `downloads.claude.ai`:

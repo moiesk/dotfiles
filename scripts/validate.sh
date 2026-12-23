@@ -211,6 +211,7 @@ done
 "$DOTFILES_DIR/scripts/test-update-agent-tool-pin.sh"
 "$DOTFILES_DIR/scripts/test-check-homebrew-current.sh"
 "$DOTFILES_DIR/scripts/test-retire-harness-casks.sh"
+"$DOTFILES_DIR/scripts/test-rebuild-handoff.sh"
 "$DOTFILES_DIR/scripts/test-firstmate-floor-exceptions.sh"
 "$DOTFILES_DIR/scripts/test-check-privileged-tool-releases.sh"
 
@@ -219,8 +220,9 @@ done
 if command -v nix >/dev/null 2>&1; then
   nix flake check "$DOTFILES_DIR" --no-build
 
-  # Owner ruling, 2026-12-23: Claude Code, Codex, Grok and Antigravity CLI come
-  # from their official installers, never from Homebrew, on every host.
+  # These four come from their vendors' installers on every host. The retire
+  # step leaves a declared cask alone, so a declaration would bring back
+  # Homebrew's copy, and dropping it later could zap the CLI's settings.
   declared_packages="$(nix eval --raw "$DOTFILES_DIR#darwinConfigurations" --apply '
     hosts: builtins.concatStringsSep "\n" (builtins.concatMap
       (host: map

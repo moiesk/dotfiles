@@ -36,7 +36,7 @@ cd dotfiles
 2. Selects the host and links the checkout to `~/.dotfiles`.
 3. Checks the configured username and offers to update it.
 4. Evaluates the locked flake without applying it.
-5. Replaces any installed Claude Code, Codex, Grok and Antigravity CLI casks with official copies, then shows Homebrew items that strict cleanup would remove.
+5. Replaces any installed Claude Code, Codex and Grok casks, and on the laptop the Antigravity CLI cask, with official copies, then shows Homebrew items that strict cleanup would remove.
 6. Applies the first nix-darwin/Home Manager build.
 7. Installs user-scoped agent tools, including official Claude Code, Codex and Grok for this account (and Antigravity CLI on the laptop), and runs the doctor.
 
@@ -51,8 +51,10 @@ Homebrew removes formulae, casks, and taps that are not declared in
 `homebrew.nix`. For casks, zap can also remove associated application files.
 Claude Code, Codex, Grok and Antigravity CLI are an exception:
 `scripts/retire-harness-casks.sh` uninstalls those casks without `--zap` before
-the preview, after each account has an official copy, so cleanup cannot delete
-`~/.claude.json` or `~/.gemini/antigravity-cli`.
+the preview, so cleanup cannot delete `~/.claude.json` or
+`~/.gemini/antigravity-cli`. Each account first gets official copies of Claude
+Code, Codex and Grok, and on the laptop of Antigravity CLI. The mini has no
+Antigravity CLI, so there a stray cask is only removed.
 
 The first bootstrap is guarded: it prints the undeclared delta and requires the
 exact confirmation phrase `WIPE UNDECLARED`. Stop there and edit
@@ -82,8 +84,8 @@ still outdated, or if Homebrew cannot load its package data to tell, as from
 the mini's `agent` account, which cannot write the admin's Homebrew lock folder.
 Claude Code, Codex and Grok Build, and on the laptop Antigravity CLI, are
 installed per account from their official installers by
-`scripts/post-switch.sh`. Each copy updates itself, and every rebuild runs that update too. `scripts/retire-harness-casks.sh`
-removes the old casks without `--zap` before Homebrew cleanup, including
+`scripts/post-switch.sh`. Each copy updates itself, and every rebuild runs that
+update too. `scripts/retire-harness-casks.sh` removes the old casks without `--zap` before Homebrew cleanup, including
 when `--yes` skips the preview, so dropping them cannot delete
 `~/.claude.json` or `~/.gemini/antigravity-cli`. `scripts/validate.sh` fails if
 a host declares any of the four from Homebrew again. Other casks, and formula
@@ -276,6 +278,7 @@ run `./rebuild.sh` once after it.
 | `scripts/nix-gc.sh` | Interval-gated Nix garbage collection after a successful switch |
 | `scripts/doctor.sh` | Read-only outcome checks, plus server checks on the mini |
 | `scripts/host.sh` | Prints this machine's flake host |
+| `scripts/homebrew-bin.sh` | Prints the brew whose packages activation cleans up |
 | `scripts/check-secrets.sh` | Repository credential guard |
 
 ## Agent instructions

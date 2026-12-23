@@ -77,7 +77,7 @@ if [[ "$HOST" == "mac" ]]; then
   elif "$DOTFILES_DIR/scripts/check-official-agy.sh" "$agy_path"; then
     pass "agy is the official copy in ~/.local/bin"
   else
-    fail "agy in ~/.local/bin is not signed by Google"
+    fail "agy in ~/.local/bin is not Google's standalone Antigravity CLI"
   fi
 fi
 
