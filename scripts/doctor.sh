@@ -270,6 +270,15 @@ if [[ "$HOST" == "mini" ]]; then
     fi
   done
 
+  # The admin's Rex server (hosts/mini.nix), the way in away from home.
+  rex_admin_state="$(launchctl print system/org.nixos.rex-admin 2>/dev/null \
+    | awk '$1 == "state" && !seen { print $3; seen = 1 }' || true)"
+  if [[ "$rex_admin_state" == "running" ]]; then
+    pass "Admin Rex server is running"
+  else
+    fail "Admin Rex server is not running (state: ${rex_admin_state:-not loaded})"
+  fi
+
   # Ask the local sshd which sign-in methods it offers. BatchMode never types
   # a password; the server still lists its methods in "Permission denied (...)".
   ssh_methods="$(ssh -o BatchMode=yes -o ConnectTimeout=5 \
