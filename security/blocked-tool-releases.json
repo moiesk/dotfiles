@@ -6,6 +6,12 @@
       "blocked_version": "0.1.54",
       "pinned_fallback": "0.1.53",
       "reason": "Accepts GitHub CLI's -f and -F spellings, but without an explicit --method the request is sent as GET, so a copied command can place intended request-body values in the URL. This published release is blocked as is; a later release is evaluated on its own."
+    },
+    {
+      "dependency": "gh-axi",
+      "blocked_version": "0.1.55",
+      "pinned_fallback": "0.1.53",
+      "reason": "Keeps 0.1.54's short -f and -F spellings, and without an explicit --method the request is still sent as GET, so a copied command can place intended request-body values in the URL. This published release is blocked as is; a later release is evaluated on its own."
     }
   ]
 }
