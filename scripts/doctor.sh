@@ -161,10 +161,10 @@ else
   fail "mise does not provide Node 24.20.0"
 fi
 
-if mise exec -- ruby --version 2>/dev/null | rg -q '^ruby 4\.0\.6'; then
-  pass "mise provides Ruby 4.0.6"
+if mise exec -- ruby --version 2>/dev/null | rg -q '^ruby 4\.1\.0'; then
+  pass "mise provides Ruby 4.1.0"
 else
-  fail "mise does not provide Ruby 4.0.6"
+  fail "mise does not provide Ruby 4.1.0"
 fi
 
 if [[ -r /opt/homebrew/share/zsh/site-functions/_brew ]]; then
