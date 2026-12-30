@@ -142,7 +142,7 @@ rebuild. Homebrew cannot uninstall a package after its defining tap is gone.
 
 ## mise runtimes
 
-Home Manager enables mise, pins Node 24.20.0 and Ruby 4.1.0, and activates mise
+Home Manager enables mise, pins Node 24.24.0 and Ruby 4.1.0, and activates mise
 in new Zsh sessions. Interactive shells use mise's directory hook; command-only
 Zsh shells use mise's shims so child commands resolve installed runtimes from
 their own working directory. Mise reads project `.ruby-version` and

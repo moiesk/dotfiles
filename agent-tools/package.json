@@ -4,7 +4,7 @@
   "dependencies": {
     "chrome-devtools-axi": "0.1.46",
     "gh-axi": "0.1.53",
-    "lavish-axi": "0.1.100"
+    "lavish-axi": "0.1.103"
   },
   "engines": {
     "node": ">=24.18.0 <25"
@@ -14,12 +14,12 @@
     "cross-spawn": "7.1.2",
     "parse5": "8.1.1",
     "@earendil-works/pi-coding-agent": {
-      "undici": "8.12.3",
+      "undici": "8.12.4",
       "semver": "7.8.6",
       "openai": {
-        "undici": "6.29.1"
+        "undici": "6.29.2"
       },
-      "minimatch": "11.0.10",
+      "minimatch": "11.0.25",
       "@stablelib/ed25519": "2.1.1"
     }
   }
