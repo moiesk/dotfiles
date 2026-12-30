@@ -30,13 +30,27 @@ fail() {
 
 version="$(jq -er '.version' "$package/package.json")"
 
-# A later release may stop publishing the entry point the replacement imports.
 cp -R "$prefix" "$work/broken"
 broken="$work/broken/node_modules/@earendil-works/pi-coding-agent"
-jq 'del(.exports["."])' "$broken/package.json" >"$work/package.json"
-cp "$work/package.json" "$broken/package.json"
 start="$(jq -er '.bin.pi' "$broken/package.json")"
 cp "$broken/$start" "$work/shipped-start"
+
+# Bug fixed: a copy that failed partway lost the only saved start file.
+mkdir "$work/short-copy"
+cat >"$work/short-copy/cp" <<'EOF'
+#!/usr/bin/env bash
+[[ "$1" != *pi-installed-libraries.mjs ]] || { head -c 100 "$1" >"$2"; exit 1; }
+exec /bin/cp "$@"
+EOF
+chmod +x "$work/short-copy/cp"
+if PATH="$work/short-copy:$PATH" "$USE" "$work/broken" >"$work/short.log" 2>&1; then
+  fail "reported success after a copy that failed partway"
+fi
+cmp -s "$work/shipped-start" "$broken/$start" || fail "a partial copy left Pi's own start file lost"
+
+# A later release may stop publishing the entry point the replacement imports.
+jq 'del(.exports["."])' "$broken/package.json" >"$work/package.json"
+cp "$work/package.json" "$broken/package.json"
 if "$USE" "$work/broken" >"$work/broken.log" 2>&1; then
   fail "switched a Pi that has no published entry point"
 fi
