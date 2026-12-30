@@ -182,13 +182,21 @@ fi
 
 # Pi is a deliberately rolling first-party harness (decisions #34/#36): it is
 # unpinned and installed at the latest release each rebuild, like the greedy
-# casks, so the doctor only confirms it is present and reporting a version, not
-# that it equals a pin.
+# casks, so the doctor does not compare its version with a pin.
 pi_installed_version="$(pi --version 2>/dev/null || true)"
 if [[ -n "$pi_installed_version" ]]; then
   pass "Pi is installed and rolling to latest ($pi_installed_version)"
 else
   fail "Pi is not installed or cannot report a version"
+fi
+
+# post-switch.sh only warns when it cannot switch Pi, so this is where the
+# rebuild fails.
+if cmp -s "$DOTFILES_DIR/scripts/pi-installed-libraries.mjs" \
+  "$HOME/.local/share/agent-tools/node_modules/.bin/pi"; then
+  pass "Pi loads its installed libraries"
+else
+  fail "Pi is not switched to its installed libraries; see the warning from post-switch.sh"
 fi
 
 if [[ -f "$HOME/.claude/settings.json" ]] &&

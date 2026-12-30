@@ -301,7 +301,8 @@ Pi (`@earendil-works/pi-coding-agent`) at its latest release on top: Pi is a
 deliberately rolling first-party harness (no pin, no cooldown — see `TRUST.md`),
 so it is intentionally absent from `package.json`/`package-lock.json`.
 `scripts/use-installed-pi-libraries.sh` then makes the `pi` command load Pi's
-libraries from that tree instead of the copies bundled inside Pi. The
+libraries from that tree instead of the copies bundled inside Pi; if it cannot,
+the rebuild warns, finishes and fails its closing doctor check. The
 npm-audit and registry-signature gates then cover every installed tree, Pi
 included. A production vulnerability that cannot yet be cleared by the
 reviewed pins must have a documented, expiring entry in

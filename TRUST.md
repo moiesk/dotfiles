@@ -101,9 +101,11 @@ replaces that start file with one that runs Pi through its published package
 entry point, from the copies under `node_modules` that the audit gate reads.
 The cost is that `pi` is no longer the build Pi ships: it starts more slowly,
 the replacement repeats Pi's own startup lines, so startup work a later release
-adds there is missed, and a release that no longer starts this way gets its own
-file back and fails the rebuild. Pi's `rpc-entry` export, which nothing here
-runs, stays bundled.
+adds there is missed. A release that no longer starts this way gets its own
+file back; the rebuild warns, finishes and fails its closing doctor check. That
+check reads only the account running the rebuild, so on the mini a failure in
+the `agent` account alone shows just the warning. Pi's `rpc-entry` export, which
+nothing here runs, stays bundled.
 In Pi 1.12.0 the overrides fix GHSA-p9q2-3w37-w9wr (`minimatch`), thirteen
 `undici` 8.12.4 advisories and four `ws` 8.23.1 advisories. Remove the two Pi
 overrides and the replacement once a Pi release bundles the fixed libraries.
