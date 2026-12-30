@@ -35,7 +35,7 @@ broken="$work/broken/node_modules/@earendil-works/pi-coding-agent"
 start="$(jq -er '.bin.pi' "$broken/package.json")"
 cp "$broken/$start" "$work/shipped-start"
 
-# Bug fixed: a copy that failed partway lost the only saved start file.
+# A copy that fails partway must leave Pi's own start file in place.
 mkdir "$work/short-copy"
 cat >"$work/short-copy/cp" <<'EOF'
 #!/usr/bin/env bash
