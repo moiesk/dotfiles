@@ -75,6 +75,12 @@ mise exec -- npm install --prefix "$AGENT_TOOLS_PREFIX" \
 
 audit_tools agent-tools
 
+# After the signature check, because this runs the downloaded Pi. A failure only
+# warns here, so the rebuild finishes; doctor.sh then fails at its end.
+if ! mise exec -- "$DOTFILES_DIR/scripts/use-installed-pi-libraries.sh" "$AGENT_TOOLS_PREFIX"; then
+  printf '%s\n' "warning: carrying on with pi not switched to its installed libraries" >&2
+fi
+
 if [[ "$FIRSTMATE" == true ]]; then
   say "installing locked npm Firstmate tools"
   install_locked_tools firstmate-tools

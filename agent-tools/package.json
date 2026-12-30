@@ -14,7 +14,8 @@
     "cross-spawn": "7.1.2",
     "parse5": "8.1.1",
     "@earendil-works/pi-coding-agent": {
-      "minimatch": "11.0.25"
+      "minimatch": "11.0.25",
+      "undici": "8.14.1"
     }
   }
 }

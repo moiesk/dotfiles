@@ -9,6 +9,9 @@ on:
       - "firstmate-tools/**"
       - "scripts/npm-audit.sh"
       - "scripts/test-parse5-override.sh"
+      - "scripts/use-installed-pi-libraries.sh"
+      - "scripts/pi-installed-libraries.mjs"
+      - "scripts/test-installed-pi-libraries.sh"
       - "security/npm-audit-exceptions.json"
   push:
     branches:
@@ -20,6 +23,9 @@ on:
       - "firstmate-tools/**"
       - "scripts/npm-audit.sh"
       - "scripts/test-parse5-override.sh"
+      - "scripts/use-installed-pi-libraries.sh"
+      - "scripts/pi-installed-libraries.mjs"
+      - "scripts/test-installed-pi-libraries.sh"
       - "security/npm-audit-exceptions.json"
   schedule:
     - cron: "17 13 * * *"
@@ -93,6 +99,9 @@ jobs:
       # the smoke test exercises the same rolling install and package-managed
       # executable used by the Nix wrapper in home.nix.
       - run: npm install --prefix "$AGENT_TOOLS_PREFIX" @earendil-works/pi-coding-agent@latest
+      - name: Switch pi to its installed libraries and prove they run
+        working-directory: ${{ github.workspace }}
+        run: ./scripts/test-installed-pi-libraries.sh "$AGENT_TOOLS_PREFIX"
       - run: '"$AGENT_TOOLS_PREFIX/node_modules/.bin/pi" --version'
       - run: '"$AGENT_TOOLS_PREFIX/node_modules/.bin/gh-axi" --help'
       - run: '"$AGENT_TOOLS_PREFIX/node_modules/.bin/chrome-devtools-axi" --help'
