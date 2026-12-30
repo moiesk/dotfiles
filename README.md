@@ -258,8 +258,13 @@ run `./rebuild.sh` once after it.
 as `mini-moiesk-rex`. Its first start needs a Tailscale sign-in, whose link is
 in `~/Library/Logs/rex-admin.log`. Rex admits every device of the tailnet owner,
 including the `agent` account's, so the tailnet policy must stop the mini's
-agent nodes from starting connections. Rebuild over SSH, not from this Rex, when
-the service itself changes: the switch restarts it and ends its sessions.
+agent nodes from starting connections. The policy tells devices apart, not
+accounts, so any program on a device that may reach this server can open the
+admin shell: keep devices that run agents from reaching it. Turn off key expiry
+for this node in the Tailscale admin console, or it signs out when the key
+expires while `scripts/doctor.sh` still passes. Rebuild over SSH, not from this
+Rex, when the service itself changes: the switch restarts it and ends its
+sessions.
 
 ## Repository map
 

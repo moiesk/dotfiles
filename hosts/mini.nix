@@ -32,7 +32,8 @@
   #
   # Rex admits every device of the tailnet owner, and the agent account's nodes
   # are among them. Only the tailnet policy keeps them out of this admin shell:
-  # it must not let the mini or its agent node start connections.
+  # it must not let the mini or its agent node start connections. The policy
+  # cannot tell accounts apart, so no device that runs agents may reach this one.
   #
   # Changing this service restarts it on the next rebuild and ends its Rex
   # sessions, so run that rebuild over SSH.
