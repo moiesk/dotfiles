@@ -1,6 +1,17 @@
-{ ... }:
+{ pkgs, ... }:
 # The laptop: the daily desktop. Adds its apps to the shared homebrew.nix lists.
 {
+  # macOS's ssh is built without USB security key support. These commands run
+  # the nixpkgs build by path, so plain `ssh` and git keep using macOS's own.
+  environment.systemPackages = [
+    (pkgs.writeShellScriptBin "ssh-yubi" ''
+      exec ${pkgs.openssh}/bin/ssh "$@"
+    '')
+    (pkgs.writeShellScriptBin "ssh-yubi-keygen" ''
+      exec ${pkgs.openssh}/bin/ssh-keygen "$@"
+    '')
+  ];
+
   homebrew = {
     taps = [
       {
