@@ -94,9 +94,8 @@ are **absent from the third-party inventory below** — they carry no rows.
 
 Pi remains rolling, but `agent-tools/package.json` overrides its transitive
 `minimatch` dependency to 11.0.25. Pi 1.7.0 pinned vulnerable `minimatch` 11.0.3,
-Pi 1.8.0 pins 11.0.9, and Pi 1.12.0 pins 11.0.13. A second entry names
-`undici` under Pi's `openai` dependency. Overrides reach only the packages npm
-installs under `node_modules`, which the audit gate reads. The `pi` command runs
+Pi 1.8.0 pins 11.0.9, and Pi 1.12.0 pins 11.0.13. The override reaches only
+the packages npm installs under `node_modules`, which the audit gate reads. The `pi` command runs
 Pi's prebuilt `dist/bundle/`, which carries its own copies of `minimatch`,
 `undici` and `semver`, so no override changes what Pi runs. In Pi 1.12.0 that
 leaves GHSA-p9q2-3w37-w9wr (`minimatch`) open, and these `undici` 8.12.4
