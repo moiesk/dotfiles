@@ -93,15 +93,19 @@ Pi remains the npm runtime (`@earendil-works/pi-coding-agent`). All of these
 are **absent from the third-party inventory below** — they carry no rows.
 
 Pi remains rolling, but `agent-tools/package.json` overrides its transitive
-`minimatch` dependency to 11.0.10. Pi 1.7.0 pinned vulnerable `minimatch` 11.0.3,
-and Pi 1.8.0 pins 11.0.9; the override clears GHSA-cf2h-pxjq-68xw and
-GHSA-3924-r96c-gp9w while the Pi release can still advance.
-Remove the override when Pi adopts a fixed `minimatch` release.
-Pi 1.8.0 also pulls vulnerable `@stablelib/ed25519` 1.0.3 through
-`@anthropic-ai/sdk` → `standardwebhooks`. The override to 2.1.1 clears
-GHSA-x3ff-w252-2g7j; remove it when that dependency chain adopts a fixed release.
-Pi 1.10.0 pins vulnerable `semver` 7.8.5; the override to 7.8.6 clears
-GHSA-rfgr-cjwv-66j6 until Pi adopts the patched release.
+`minimatch` dependency to 11.0.25. Pi 1.7.0 pinned vulnerable `minimatch` 11.0.3,
+Pi 1.8.0 pins 11.0.9, and Pi 1.12.0 pins 11.0.13. The override reaches only
+the packages npm installs under `node_modules`, which the audit gate reads. The `pi` command runs
+Pi's prebuilt `dist/bundle/`, which carries its own copies of `minimatch`,
+`undici` and `semver`, so no override changes what Pi runs. In Pi 1.12.0 that
+leaves GHSA-p9q2-3w37-w9wr (`minimatch`) open, and these `undici` 8.12.4
+advisories, fixed only in 8.14.1 and not yet reported by `npm audit`: high
+GHSA-4232-7jh5-4qqf, GHSA-5p8q-mfqp-v63m, GHSA-8gc2-q8ww-ghwg,
+GHSA-fgj4-8x8v-fqhm, GHSA-mf4q-95qj-5v8f, GHSA-v75p-g438-v7rr and
+GHSA-w33r-f3gw-3gch; lower GHSA-g489-q6j6-rh55, GHSA-gc94-vjfp-fm7x,
+GHSA-hx5c-5pjj-2548, GHSA-pj2v-wx4q-45vc, GHSA-qfv9-2fjm-5p4m and
+GHSA-qpmw-hmf2-3j36. They clear only when a Pi release rebuilds its bundle.
+Remove the `minimatch` override when Pi adopts a fixed release.
 
 Grok Build is xAI's terminal coding agent
 ([`x.ai/build`](https://x.ai/build)). The unified installer puts the binaries
@@ -186,7 +190,7 @@ require the fail-closed privileged release checker.
 
 | Upstream | Pinned at | Capability granted | Why it is trusted |
 |---|---|---|---|
-| [`kunchenguid/lavish-axi`](https://github.com/kunchenguid/lavish-axi) | `lavish-axi-v0.1.100` (flake input + npm `lavish-axi@0.1.100`) | Renders agent responses into reviewable HTML artifacts. Upstream 0.1.60+ automatically adds a Tailscale listener when available unless `LAVISH_AXI_HOST` is explicitly set; this managed configuration sets `LAVISH_AXI_HOST=127.0.0.1`, which disables automatic Tailscale binding and keeps the review server loopback-only by default. The `share` command preserves hosted publishing as an explicit opt-in. | Pinned to an exact release; the managed loopback default prevents automatic network exposure, and hosted sharing remains output-only and explicitly initiated. lavish-axi 0.1.100 declares `parse5` ^8.0.1, and the lockfile had resolved 8.0.1. `agent-tools/package.json` overrides that transitive dependency to 8.1.1, which clears GHSA-wp8c-jm64-5g84. parse5 8.1.1 depends on `entities` ^9.0.0, so the lockfile also moves `entities` from 8.0.0 to 9.0.0. Remove the override when lavish-axi locks or declares parse5 >= 8.1.1. |
+| [`kunchenguid/lavish-axi`](https://github.com/kunchenguid/lavish-axi) | `lavish-axi-v0.1.103` (flake input + npm `lavish-axi@0.1.103`) | Renders agent responses into reviewable HTML artifacts. Upstream 0.1.60+ automatically adds a Tailscale listener when available unless `LAVISH_AXI_HOST` is explicitly set; this managed configuration sets `LAVISH_AXI_HOST=127.0.0.1`, which disables automatic Tailscale binding and keeps the review server loopback-only by default. The `share` command preserves hosted publishing as an explicit opt-in. Starting in 0.1.103, an opt-in `LAVISH_AXI_ALLOW_FRAMING` (space-separated hostnames, wildcards ignored) lets pages on those hosts frame the review UI; unset, which is how this configuration leaves it, framing stays refused. | Pinned to an exact release; the managed loopback default prevents automatic network exposure, and hosted sharing remains output-only and explicitly initiated. lavish-axi 0.1.103 declares `parse5` ^8.0.1, and the lockfile had resolved 8.0.1. `agent-tools/package.json` overrides that transitive dependency to 8.1.1, which clears GHSA-wp8c-jm64-5g84. parse5 8.1.1 depends on `entities` ^9.0.0, so the lockfile also moves `entities` from 8.0.0 to 9.0.0. Remove the override when lavish-axi locks or declares parse5 >= 8.1.1. |
 | [`kunchenguid/tasks-axi`](https://github.com/kunchenguid/tasks-axi) | `tasks-axi-v0.2.6` (flake input + npm `tasks-axi@0.2.6`); mini only | Manages a local, hand-editable `backlog.md` task list. | Pinned to an exact release; operates on a local text backlog, no privileged capability. |
 | [`jundot/omlx`](https://github.com/jundot/omlx) | Homebrew formula (rolling; trusted tap + `autoUpdate` + `upgrade`) | **Local model serving** — when launched, reads local model files, downloads models and resources, writes settings, logs, and disk-backed caches, and exposes OpenAI-compatible and administration endpoints on localhost by default; optional clustering can connect to other Macs. | Owner-approved rolling exception for an open-source, Apache-licensed Apple Silicon inference server. The formula verifies the selected tagged source archive, but the tap, version, and digest advance without a repository pin or cooldown. |
 | [`securitypedant/octomon`](https://github.com/securitypedant/octomon) | Homebrew formula (rolling; trusted `securitypedant/octomon` tap + `autoUpdate` + `upgrade`) | **Network diagnostics** — when launched, probes network paths and external endpoints, observes interface and per-process traffic, and stores network history and configuration locally. Optional alert flags can send notifications, POST to a webhook, or run a user-supplied command. | The upstream's documented macOS installation uses its dedicated Homebrew tap. The tap and formula advance without a repository pin or cooldown; the tap is trusted so Homebrew can install and upgrade it during rebuilds. |

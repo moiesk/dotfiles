@@ -155,10 +155,10 @@ for skill_name in "${skill_names[@]}"; do
   fi
 done
 
-if [[ "$(mise exec -- node --version 2>/dev/null)" == "v24.20.0" ]]; then
-  pass "mise provides Node 24.20.0"
+if [[ "$(mise exec -- node --version 2>/dev/null)" == "v24.24.0" ]]; then
+  pass "mise provides Node 24.24.0"
 else
-  fail "mise does not provide Node 24.20.0"
+  fail "mise does not provide Node 24.24.0"
 fi
 
 if mise exec -- ruby --version 2>/dev/null | rg -q '^ruby 4\.1\.0'; then

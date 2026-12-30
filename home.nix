@@ -52,10 +52,10 @@ let
   # channel carries mise >= 2026.12.2.
   mise = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "mise";
-    version = "2026.12.7";
+    version = "2026.12.17";
     src = pkgs.fetchurl {
       url = "https://github.com/jdx/mise/releases/download/v${finalAttrs.version}/mise-v${finalAttrs.version}-macos-arm64.tar.gz";
-      hash = "sha256-fL0FWCgu8hRgFEteDxKksv3PK8hrlY3YH38qIebbaow=";
+      hash = "sha256-ckJ0tC4zwQQIajyLiH8icubtLg3v85m42rFCZF6Ajks=";
     };
     nativeBuildInputs = [ pkgs.installShellFiles ];
     installPhase = ''
@@ -319,7 +319,7 @@ in
         idiomatic_version_file_enable_tools = [ "ruby" "python" ];
       };
       tools = {
-        node = "24.20.0";
+        node = "24.24.0";
         ruby = "4.1.0";
       };
     };
