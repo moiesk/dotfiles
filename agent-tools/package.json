@@ -14,13 +14,10 @@
     "cross-spawn": "7.1.2",
     "parse5": "8.1.1",
     "@earendil-works/pi-coding-agent": {
-      "undici": "8.12.4",
-      "semver": "7.8.6",
       "openai": {
         "undici": "6.29.2"
       },
-      "minimatch": "11.0.25",
-      "@stablelib/ed25519": "2.1.1"
+      "minimatch": "11.0.25"
     }
   }
 }
