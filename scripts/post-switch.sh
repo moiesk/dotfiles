@@ -75,6 +75,9 @@ mise exec -- npm install --prefix "$AGENT_TOOLS_PREFIX" \
 
 audit_tools agent-tools
 
+# After the signature check, because this runs the downloaded Pi.
+mise exec -- "$DOTFILES_DIR/scripts/use-installed-pi-libraries.sh" "$AGENT_TOOLS_PREFIX"
+
 if [[ "$FIRSTMATE" == true ]]; then
   say "installing locked npm Firstmate tools"
   install_locked_tools firstmate-tools

@@ -93,19 +93,20 @@ Pi remains the npm runtime (`@earendil-works/pi-coding-agent`). All of these
 are **absent from the third-party inventory below** — they carry no rows.
 
 Pi remains rolling, but `agent-tools/package.json` overrides its transitive
-`minimatch` dependency to 11.0.25. Pi 1.7.0 pinned vulnerable `minimatch` 11.0.3,
-Pi 1.8.0 pins 11.0.9, and Pi 1.12.0 pins 11.0.13. The override reaches only
-the packages npm installs under `node_modules`, which the audit gate reads. The `pi` command runs
-Pi's prebuilt `dist/bundle/`, which carries its own copies of `minimatch`,
-`undici` and `semver`, so no override changes what Pi runs. In Pi 1.12.0 that
-leaves GHSA-p9q2-3w37-w9wr (`minimatch`) open, and these `undici` 8.12.4
-advisories, fixed only in 8.14.1 and not yet reported by `npm audit`: high
-GHSA-4232-7jh5-4qqf, GHSA-5p8q-mfqp-v63m, GHSA-8gc2-q8ww-ghwg,
-GHSA-fgj4-8x8v-fqhm, GHSA-mf4q-95qj-5v8f, GHSA-v75p-g438-v7rr and
-GHSA-w33r-f3gw-3gch; lower GHSA-g489-q6j6-rh55, GHSA-gc94-vjfp-fm7x,
-GHSA-hx5c-5pjj-2548, GHSA-pj2v-wx4q-45vc, GHSA-qfv9-2fjm-5p4m and
-GHSA-qpmw-hmf2-3j36. They clear only when a Pi release rebuilds its bundle.
-Remove the `minimatch` override when Pi adopts a fixed release.
+`undici` to 8.14.1 and `minimatch` to 11.0.25, and its `ws` 8.23.4 override
+reaches Pi's copy too. Pi's own `pi` command runs a prebuilt `dist/bundle/` with
+those libraries compiled in, which no override changes. So
+`scripts/use-installed-pi-libraries.sh`, run by `scripts/post-switch.sh`,
+replaces that start file with one that runs Pi through its published package
+entry point, from the copies under `node_modules` that the audit gate reads.
+The cost is that `pi` is no longer the build Pi ships: it starts more slowly,
+the replacement repeats Pi's own startup lines, so startup work a later release
+adds there is missed, and a release that no longer starts this way gets its own
+file back and fails the rebuild. Pi's `rpc-entry` export, which nothing here
+runs, stays bundled.
+In Pi 1.12.0 the overrides fix GHSA-p9q2-3w37-w9wr (`minimatch`), thirteen
+`undici` 8.12.4 advisories and four `ws` 8.23.1 advisories. Remove the two Pi
+overrides and the replacement once a Pi release bundles the fixed libraries.
 
 Grok Build is xAI's terminal coding agent
 ([`x.ai/build`](https://x.ai/build)). The unified installer puts the binaries
