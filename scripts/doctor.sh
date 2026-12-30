@@ -272,7 +272,7 @@ if [[ "$HOST" == "mini" ]]; then
 
   # The admin's Rex server (hosts/mini.nix), the way in away from home.
   rex_admin_state="$(launchctl print system/org.nixos.rex-admin 2>/dev/null \
-    | awk '$1 == "state" && !seen { print $3; seen = 1 }' || true)"
+    | awk '$1 == "state" && !seen { sub(/^[^=]*= /, ""); print; seen = 1 }' || true)"
   if [[ "$rex_admin_state" == "running" ]]; then
     pass "Admin Rex server is running"
   else
