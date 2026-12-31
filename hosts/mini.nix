@@ -20,7 +20,6 @@
 
   # ADOPTERS: replace with your own public key(s).
   users.users.${user}.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHCUyQYjOrkZ7fhunYBie4Zr/8b09mI3mhO+VkgeOHlW"
     "sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBIdOphd+SL8hsjnrZWKfRlpi0WsnKXEtOoYiilYBj1cAv6GK2y1wAHp5cLDwIoYCgreeY09L1xIinRgv9jSdSOoAAAAEc3NoOg== ssh:"
     "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIPC455aJkXN7xQSsbctTTCOzjCUI3Gnu6Ubvhrx+67mlAAAABHNzaDo= mini-2"
   ];
