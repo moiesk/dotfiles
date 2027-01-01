@@ -12,6 +12,24 @@
       "blocked_version": "0.1.55",
       "pinned_fallback": "0.1.53",
       "reason": "Keeps 0.1.54's short -f and -F spellings, and without an explicit --method the request is still sent as GET, so a copied command can place intended request-body values in the URL. This published release is blocked as is; a later release is evaluated on its own."
+    },
+    {
+      "dependency": "gh-axi",
+      "blocked_version": "0.1.56",
+      "pinned_fallback": "0.1.53",
+      "reason": "Keeps the short -f and -F spellings, and without an explicit --method the request is still sent as GET, so a copied command can place intended request-body values in the URL (kunchenguid/gh-axi#180). This published release is blocked as is; a later release is evaluated on its own."
+    },
+    {
+      "dependency": "gh-axi",
+      "blocked_version": "0.1.57",
+      "pinned_fallback": "0.1.53",
+      "reason": "Keeps the short -f and -F spellings, and without an explicit --method the request is still sent as GET, so a copied command can place intended request-body values in the URL (kunchenguid/gh-axi#180). This published release is blocked as is; a later release is evaluated on its own."
+    },
+    {
+      "dependency": "gh-axi",
+      "blocked_version": "0.1.58",
+      "pinned_fallback": "0.1.53",
+      "reason": "Keeps the short -f and -F spellings, and without an explicit --method the request is still sent as GET, so a copied command can place intended request-body values in the URL (kunchenguid/gh-axi#180). This published release is blocked as is; a later release is evaluated on its own."
     }
   ]
 }
