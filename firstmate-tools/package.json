@@ -2,7 +2,7 @@
   "name": "firstmate-tools",
   "private": true,
   "dependencies": {
-    "quota-axi": "0.1.76",
+    "quota-axi": "0.1.77",
     "tasks-axi": "0.2.6"
   },
   "engines": {

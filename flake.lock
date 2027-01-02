@@ -165,16 +165,16 @@
     "quota-axi": {
       "flake": false,
       "locked": {
-        "lastModified": 1798211320,
-        "narHash": "sha256-dDilFKMaAFyoykuJl9GXdsjLaWWS87pEumY2HMCtFSw=",
+        "lastModified": 1798297992,
+        "narHash": "sha256-D1csFdtbK6JQf4rsGEBSAI+/O5Zmn/M5bpqOHWUr454=",
         "owner": "kunchenguid",
         "repo": "quota-axi",
-        "rev": "8bd7def527cef953c2c5b6ee9653de794c54a3d2",
+        "rev": "9128a37a2aa95deac0fb25481908f359711a4ff7",
         "type": "github"
       },
       "original": {
         "owner": "kunchenguid",
-        "ref": "quota-axi-v0.1.76",
+        "ref": "quota-axi-v0.1.77",
         "repo": "quota-axi",
         "type": "github"
       }
